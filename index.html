@@ -1,0 +1,3313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>High-Value Python Unit Tests — PyTest Deck</title>
+  <meta name="viewport" content="width=1920, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+/* ──────────────────────────────────────────────────────────────────────────
+   High-Value Python Unit Tests — design system
+   Aesthetic: modern minimal, editorial.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Palette — warm cream + deep navy */
+  --bg:          #f4f1ea;
+  --bg-2:        #ebe6db;
+  --bg-3:        #e2dccd;
+  --ink:         #0b0e15;
+  --ink-2:       #1d222c;
+  --muted:       #4a4d56;
+  --muted-2:     #6b6f7a;
+  --rule:        rgba(20, 24, 33, 0.20);
+  --rule-2:      rgba(20, 24, 33, 0.10);
+
+  --accent:      #1c3d5a;      /* deep navy */
+  --accent-2:    #2a5f8a;
+  --accent-soft: #d7e1eb;
+
+  --good:        #2e6b4c;
+  --bad:         #a8392a;
+  --warn:        #8a6a1f;
+
+  /* Type */
+  --font-sans: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Type scale — projection-appropriate (1920×1080) */
+  --t-display: 140px;
+  --t-title:   72px;
+  --t-title-s: 60px;
+  --t-subtitle: 44px;
+  --t-body:    32px;
+  --t-small:   26px;
+  --t-xs:      22px;
+  --t-code:    24px;
+
+  /* Spacing */
+  --pad-x:  120px;
+  --pad-y:  100px;
+  --pad-yb: 80px;
+  --gap-title: 52px;
+  --gap-item:  28px;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #000;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+deck-stage > section {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Common slide frame */
+.frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad-y) var(--pad-x) var(--pad-yb);
+  box-sizing: border-box;
+}
+
+/* Header strip (slide number, chapter) */
+.slide-meta {
+  position: absolute;
+  top: 56px;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.slide-meta .dot { color: var(--accent); }
+
+/* Titles */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 28px;
+}
+
+h1.title {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: var(--t-title);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin: 0 0 var(--gap-title);
+  color: var(--ink);
+  max-width: 1500px;
+  text-wrap: balance;
+}
+
+h1.title-lg {
+  font-size: 96px;
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+}
+
+h1.title-sm {
+  font-size: var(--t-title-s);
+}
+
+h2.subtitle {
+  font-size: var(--t-subtitle);
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: -0.015em;
+  margin: 0 0 var(--gap-item);
+  max-width: 1400px;
+  text-wrap: balance;
+}
+
+.lede {
+  font-size: var(--t-subtitle);
+  line-height: 1.3;
+  max-width: 1400px;
+  font-weight: 400;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* Horizontal rule */
+.rule {
+  height: 1px;
+  background: var(--rule);
+  width: 100%;
+}
+
+/* Code — card with mono text, left-accent gutter */
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--t-code);
+  line-height: 1.45;
+  background: #0a0d12;
+  color: #f4f4f5;
+  padding: 34px 40px;
+  border-radius: 14px;
+  overflow: hidden;
+  white-space: pre;
+  tab-size: 2;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+}
+.code.light {
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+}
+/* Light-background syntax — darker, higher-contrast tokens */
+.code.light .c-key  { color: #7c2d9e; }   /* keyword — deep purple */
+.code.light .c-fn   { color: #1858b8; }   /* function — navy */
+.code.light .c-str  { color: #2a6d2e; }   /* string — deep green */
+.code.light .c-num  { color: #a8392a; }   /* number — rust */
+.code.light .c-com  { color: #5a6370; font-style: italic; }
+.code.light .c-dec  { color: #8a6a1f; }   /* decorator — ochre */
+.code.light .c-cls  { color: #8a6a1f; }
+.code.light .c-self { color: #1858b8; }
+.code.light .c-op   { color: #2a2f3a; }
+.code.light .c-mod  { color: #a8392a; }
+.code.light .hl     { background: rgba(0, 0, 0, 0.08); }
+.code.light .del    { background: rgba(168, 57, 42, 0.18); }
+.code.light .add    { background: rgba(46, 107, 76, 0.22); }
+.code .c-key  { color: #c792ea; }   /* keyword */
+.code .c-fn   { color: #82aaff; }   /* function */
+.code .c-str  { color: #c3e88d; }   /* string */
+.code .c-num  { color: #f78c6c; }   /* number */
+.code .c-com  { color: #9aa3b0; font-style: italic; } /* comment */
+.code .c-dec  { color: #ffcb6b; }   /* decorator */
+.code .c-cls  { color: #ffcb6b; }   /* class */
+.code .c-self { color: #89ddff; }   /* self */
+.code .c-op   { color: #89ddff; }
+.code .c-mod  { color: #f07178; }
+
+.code .hl { background: rgba(255, 255, 255, 0.10); display: inline-block; }
+.code .del { background: rgba(220, 80, 60, 0.35); display: inline-block; }
+.code .add { background: rgba(70, 160, 110, 0.38); display: inline-block; }
+
+/* Code caption header */
+.code-header {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.code-header .tag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.code-header .tag.bad  { color: #a8392a; background: rgba(168, 57, 42, 0.1); }
+.code-header .tag.good { color: #2e6b4c; background: rgba(46, 107, 76, 0.12); }
+.code-header .tag.neut { color: var(--muted); background: var(--bg-3); }
+
+/* Two-column layout */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 44px;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+.three-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 44px;
+  flex: 1;
+  min-height: 0;
+}
+
+.col { display: flex; flex-direction: column; min-height: 0; }
+.col .code { flex: 1; }
+
+/* Lists — no bullets, numbered with mono */
+ul.clean, ol.clean { list-style: none; padding: 0; margin: 0; }
+ul.clean li, ol.clean li { margin: 0 0 var(--gap-item); line-height: 1.35; }
+
+ol.mono-numbered { counter-reset: li; }
+ol.mono-numbered li {
+  counter-increment: li;
+  position: relative;
+  padding-left: 72px;
+}
+ol.mono-numbered li::before {
+  content: counter(li, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--t-small);
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+/* Big number slide */
+.bignum {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 340px;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+
+/* Quote slide */
+.quote {
+  font-family: var(--font-serif);
+  font-size: 96px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+  font-weight: 400;
+}
+.quote-attr {
+  font-family: var(--font-mono);
+  font-size: var(--t-small);
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 48px;
+}
+
+/* Pills / labels */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.pill.bad  { color: var(--bad); background: rgba(168, 57, 42, 0.09); }
+.pill.good { color: var(--good); background: rgba(46, 107, 76, 0.1); }
+
+/* Section divider slides (chapter covers) */
+.chapter {
+  background: var(--ink);
+  color: var(--bg);
+}
+.chapter .eyebrow { color: #9ebbd4; }
+.chapter h1.title { color: var(--bg); }
+.chapter .subtitle { color: #c9cfd9; }
+.chapter .slide-meta { color: #9aa1ad; }
+.chapter .rule { background: rgba(255,255,255,0.14); }
+
+.chapter-num {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  color: #9ebbd4;
+  letter-spacing: 0.14em;
+  margin-bottom: 44px;
+}
+
+/* Checklist */
+.check-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: baseline;
+  column-gap: 28px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--t-body);
+}
+.check-row:last-child { border-bottom: 0; }
+.check-row .mark { font-family: var(--font-mono); color: var(--accent); font-size: 26px; line-height: 1; }
+.check-row .mark.no { color: var(--bad); }
+
+/* Inline monospace tag */
+code.inline {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--bg-3);
+  padding: 2px 10px;
+  border-radius: 6px;
+  letter-spacing: -0.01em;
+}
+
+/* Title slide */
+.hero {
+  background: var(--bg);
+  padding: var(--pad-y) var(--pad-x);
+}
+.hero h1 {
+  font-size: 132px;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+  max-width: 1600px;
+  margin: 0;
+  text-wrap: balance;
+}
+.hero .tag {
+  font-family: var(--font-mono);
+  font-size: var(--t-small);
+  color: var(--accent);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 60px;
+}
+.hero .meta {
+  font-family: var(--font-mono);
+  font-size: var(--t-small);
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+/* Footer note */
+.footnote {
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  color: var(--muted);
+  margin-top: auto;
+  padding-top: 30px;
+  letter-spacing: 0.02em;
+}
+
+/* Callout card */
+.callout {
+  background: var(--bg-2);
+  border-left: 4px solid var(--accent);
+  padding: 36px 44px;
+  font-size: var(--t-subtitle);
+  line-height: 1.3;
+  color: var(--ink-2);
+  border-radius: 2px;
+  font-weight: 400;
+}
+.callout.bad  { border-color: var(--bad); }
+.callout.good { border-color: var(--good); }
+.callout .label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+/* Properties grid (for "five properties" slide) */
+.prop-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 32px;
+  margin-top: 40px;
+}
+.prop {
+  border-top: 2px solid var(--accent);
+  padding-top: 24px;
+}
+.prop .n {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  font-size: 22px;
+  letter-spacing: 0.1em;
+}
+.prop h3 {
+  font-size: 38px;
+  font-weight: 500;
+  margin: 16px 0 14px;
+  letter-spacing: -0.015em;
+}
+.prop p {
+  font-size: var(--t-small);
+  color: var(--muted);
+  line-height: 1.35;
+  margin: 0;
+}
+
+/* Chart-like comparison */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  border-radius: 2px;
+}
+.compare .col-h {
+  padding: 24px 32px;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--rule);
+}
+.compare .col-h.bad  { color: var(--bad); }
+.compare .col-h.good { color: var(--good); background: rgba(46,107,76,0.04); border-bottom-color: rgba(46,107,76,0.2); }
+.compare .col-h.bad  { background: rgba(168,57,42,0.04); border-bottom-color: rgba(168,57,42,0.18); }
+.compare .cell {
+  padding: 22px 32px;
+  border-bottom: 1px solid var(--rule-2);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+.compare .cell:nth-last-child(-n+2) { border-bottom: 0; }
+.compare .cell.bad-side  { border-right: 1px solid var(--rule-2); }
+
+/* Tweaks panel */
+.tweaks-panel {
+  position: fixed;
+  bottom: 80px;
+  right: 24px;
+  width: 300px;
+  background: #0f1419;
+  color: #e6e6e6;
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  z-index: 2147482500;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  display: none;
+}
+.tweaks-panel[data-open] { display: block; }
+.tweaks-panel h4 {
+  margin: 0 0 14px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9ebbd4;
+  font-weight: 600;
+}
+.tweaks-panel .row { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; }
+.tweaks-panel label { color: #c8cbd3; font-size: 13px; }
+.tweaks-panel .swatches { display: flex; gap: 8px; }
+.tweaks-panel .sw {
+  width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent;
+}
+.tweaks-panel .sw[data-active] { border-color: #fff; }
+.tweaks-panel select, .tweaks-panel input[type="range"] {
+  background: #1c2230; color: #e6e6e6; border: 1px solid #2a3140;
+  border-radius: 6px; padding: 4px 8px; font-size: 13px;
+  font-family: var(--font-mono);
+}
+
+/* Diff-style code side-by-side */
+.diff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  flex: 1;
+  min-height: 0;
+}
+.diff .col { gap: 12px; }
+
+/* Stat block */
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+.stat .n {
+  font-size: 180px;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  color: var(--accent);
+}
+.stat .t { font-size: var(--t-subtitle); color: var(--ink-2); margin-top: 20px; font-weight: 400; }
+
+/* Small terminal / prompt block */
+.prompt {
+  font-family: var(--font-mono);
+  font-size: var(--t-code);
+  background: #0f1419;
+  color: #c8cbd3;
+  padding: 28px 34px;
+  border-radius: 10px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.prompt .p-user { color: #ffcb6b; }
+.prompt .p-sys { color: #82aaff; }
+.prompt .p-dim { color: #6b7280; }
+
+/* Marker for the slide background variants */
+.sect-ink { background: var(--ink); color: var(--bg); }
+.sect-ink .title, .sect-ink h1.title { color: var(--bg); }
+.sect-ink .subtitle { color: #c9cfd9; }
+.sect-ink .eyebrow { color: #b8d4ec; }
+.sect-ink .slide-meta { color: #9aa1ad; }
+.sect-ink .rule { background: rgba(255,255,255,0.14); }
+.sect-ink .muted { color: #c9cfd9; }
+
+.sect-tone { background: var(--bg-2); }
+.sect-deep { background: #d7e1eb; }
+
+</style>
+
+  <script type="application/json" id="speaker-notes">
+  [
+    "• 60 minutes on writing Python tests that are actually worth keeping\n• The bar matters more now that AI is writing a chunk of your diffs\n• Mix of principles, PyTest mechanics, and AI-era practice",
+    "• Tests used to do one job — catch human mistakes\n• Now they do two: same suite must greenlight AI-generated changes\n• Don't build two suites — build one strong one",
+    "• Coverage is a weak proxy — it proves the code ran, not that it's protected\n• Shallow assertions + 90% coverage = false confidence\n• Behavior protection is the real target",
+    "• Five properties: Focused, Deterministic, Readable, Fast, Behavior-bound\n• Miss any one and the test costs more than it protects\n• Keep these in your head for the rest of the talk",
+    "• Bad tests aren't free — they're worse than no tests\n• They flake, break on refactor, and train the team to ignore red\n• That's how real regressions slip through",
+    "• Part one: PyTest itself\n• PyTest isn't the point — high-value tests are\n• PyTest just removes the friction so you actually write them",
+    "• Plain `assert` — no self.assertEqual ceremony\n• PyTest rewrites assert under the hood for rich diffs\n• Less noise, same power",
+    "• Name the behavior, not the function\n• `test_cart_1` is noise; `test_empty_cart_total_is_zero` is a spec\n• When CI fails at 2am, the test name is your headline",
+    "• Arrange → Act → Assert, three blocks in order\n• Blank line between each — visual structure matters\n• If you can't cleanly separate them, the test is doing too much",
+    "• One behavior per test\n• Kitchen-sink tests fail ambiguously — you debug four things at once\n• Focused tests fail loudly and specifically",
+    "• Test the contract, not the implementation\n• Don't reach into `_private` helpers from tests\n• Contract tests survive refactors; implementation tests punish them",
+    "• Fixtures: setup as a named function, tests request by parameter name\n• Fixtures compose — one fixture can depend on another\n• `stocked_cart` builds on `empty_cart` just by listing it",
+    "• Scope controls cost\n• `function` is the safe default\n• Widen only when expensive AND safe to share (session: loaded config, read-only client)",
+    "• `conftest.py` — fixtures defined here are visible to every test below it\n• No import needed; nested conftests scope to subdirectories\n• This is how you build a shared fixture vocabulary",
+    "• Parametrize: one test, a table of cases\n• Each row is a separate entry in the output\n• Adding an edge case is adding a row — not copy-pasting a test",
+    "• `pytest.raises` pins exception type AND message\n• `pytest.approx` for floats — never assert raw equality\n• AI loves raw float compares; approx stops CI flakes",
+    "• Markers tag tests for selective runs\n• Dev loop: skip slow; pre-merge: include integration\n• Register markers in pyproject.toml so typos fail loudly",
+    "• Part two: mocking and patching\n• Where most test suites go wrong\n• Headline: mock boundaries, not logic",
+    "• Most common mistake: patch where DEFINED instead of where USED\n• `receipts.py` does `from datetime import datetime` — patch `receipts.datetime`, NOT `datetime.datetime`\n• Same for `uuid4`, `requests.get`, `time.time` — patch the name the caller bound\n• Trips up senior engineers; definitely trips up AI",
+    "• Prefer fakes over mocks when you can\n• A 10-line FakeClock beats 5 MagicMock incantations\n• Fakes survive refactors — they behave like the real thing",
+    "• Two contracts per test: the RETURN VALUE and the CALL\n• Assert the whole returned object with `==`, every kwarg with `assert_called_once_with(...)`\n• For genuinely variable fields (UUIDs, timestamps), use `ANY` or make them deterministic — never loosen\n• Whole-object equality also reports EVERY mismatch at once, not just the first",
+    "• Cardinal sin: mocking the thing you're testing\n• If the unit under test is in your patch target, stop\n• AI does this constantly — fastest way to turn a test green; review every AI test for this",
+    "• Put mocks in fixtures — define once, opt in per test\n• `mock_payments` in conftest becomes shared vocabulary\n• Every test in the module talks about payment failures the same way",
+    "• `autouse=True` — the killer feature\n• Applies to every test in scope automatically\n• Use for safety rails: block network, freeze clock, redirect writes to tmp_path\n• Every new test — including AI tests — inherits the protection",
+    "• autouse is powerful — use surgically\n• Ambient safety rails: great\n• Business state via autouse: no — readers shouldn't need hidden knowledge",
+    "• `autospec=True` makes mocks match the real signature\n• Without it, `m.chrage` (typo) passes silently\n• With it, typos raise AttributeError in tests",
+    "• Determinism: a flaky test is worse than no test\n• Flake trains humans AND AI agents to ignore failures\n• Three flake sources: time, randomness, I/O",
+    "• Freeze time with freezegun or inject a clock\n• Seed randomness in an autouse fixture\n• Deterministic tests, always — no exceptions",
+    "• `tmp_path`: built-in fixture, per-test temp directory, auto-cleaned\n• Never hit real paths\n• Never leave state behind",
+    "• Blunt truth: fast tests get run, slow tests get skipped\n• If default `pytest` takes >2 minutes, you've lost the feedback loop\n• Split slow tests behind a marker",
+    "• Part three: AI safety\n• This is where the first two parts pay off\n• Tests are executable specs — they force AI changes to satisfy the same contract",
+    "• AI writes plausible code\n• Plausible ≠ correct\n• A refactor can look like cleanup and silently accept invalid input",
+    "• If you only prompt for tests, you get tests — not necessarily good ones\n• Put the bar in the prompt\n• Tell the AI what fixtures to use, what to cover, what NOT to assert",
+    "• Test-first, then code\n• Describe behavior → ask for tests → review tests → THEN ask for implementation\n• You design the contract; AI writes the encoding",
+    "• AI-generated tests deserve the same scrutiny as AI-generated code\n• A test you don't understand is a test that can silently stop protecting you\n• Read every assertion before you merge",
+    "• Red-green-refactor still works — AI just makes each step faster\n• Red: failing test. Green: minimal change. Refactor: internals change, tests stay green.\n• The loop is your proof that behavior was preserved",
+    "• Guard the contract; let AI change the internals\n• Pin: inputs, outputs, error shapes, public API\n• Leave free: private helpers, data structures, internal call order",
+    "• When an AI agent runs `pytest` in a loop, your suite IS its reasoning boundary\n• A strong suite drives the agent toward correct\n• A weak suite lets it ship bugs under a green checkmark",
+    "• Flake is corrosive\n• Flake trains humans and agents to ignore failures\n• Real regressions hide in the noise",
+    "• Thesis, restated: one suite, held to a high bar\n• Protects human changes AND AI changes\n• Same tests, same contract, same signal",
+    "• Run every test through this checklist\n• If it fails more than one line, rewrite it\n• Or delete it — bad tests are worse than missing tests",
+    "• Three things to do this week:\n• Add an autouse fixture for network + time\n• Fix or delete your loudest flakes\n• Put your test standard in your team's AI prompts",
+    "• Further reading:\n• pytest docs — genuinely excellent, search-friendly\n• Kent Beck's TDD book — still the clearest explanation of the loop\n• Hypothesis for property-based testing",
+    "• Questions?\n• Example code from this talk is in the `examples/` folder\n• Reach out after — happy to look at your actual suite"
+  ]
+  </script>
+</head>
+<body>
+
+<deck-stage width="1920" height="1080">
+  <section id="mount" data-label="Loading"></section>
+</deck-stage>
+
+<!-- Tweaks panel -->
+<div id="tweaks" class="tweaks-panel">
+  <h4>Tweaks</h4>
+  <div class="row">
+    <label>Accent</label>
+    <div class="swatches">
+      <div class="sw" data-accent="#1c3d5a" style="background:#1c3d5a" title="Navy"></div>
+      <div class="sw" data-accent="#2e6b4c" style="background:#2e6b4c" title="Green"></div>
+      <div class="sw" data-accent="#a8392a" style="background:#a8392a" title="Rust"></div>
+      <div class="sw" data-accent="#4a4a4a" style="background:#4a4a4a" title="Graphite"></div>
+    </div>
+  </div>
+  <div class="row">
+    <label>Surface</label>
+    <select id="tweak-surface">
+      <option value="cream">Cream (default)</option>
+      <option value="white">Plain white</option>
+      <option value="warm">Warm beige</option>
+    </select>
+  </div>
+</div>
+
+<script>
+/**
+ * <deck-stage> — reusable web component for HTML decks.
+ *
+ * Handles:
+ *  (a) speaker notes — reads <script type="application/json" id="speaker-notes">
+ *      and posts {slideIndexChanged: N} to the parent window on nav.
+ *  (b) keyboard navigation — ←/→, PgUp/PgDn, Space, Home/End, number keys.
+ *  (c) press R to reset to slide 0 (with a tasteful keyboard hint).
+ *  (d) bottom-center overlay showing slide count + hints, fades out on idle.
+ *  (e) auto-scaling — inner canvas is a fixed design size (default 1920×1080)
+ *      scaled with `transform: scale()` to fit the viewport, letterboxed.
+ *      Set the `noscale` attribute to render at authored size (1:1) — the
+ *      PPTX exporter sets this so its DOM capture sees unscaled geometry.
+ *  (f) print — `@media print` lays every slide out as its own page at the
+ *      design size, so the browser's Print → Save as PDF produces a clean
+ *      one-page-per-slide PDF with no extra setup.
+ *
+ * Slides are HIDDEN, not unmounted. Non-active slides stay in the DOM with
+ * `visibility: hidden` + `opacity: 0`, so their state (videos, iframes,
+ * form inputs, React trees) is preserved across navigation.
+ *
+ * Lifecycle event — the component dispatches a `slidechange` CustomEvent on
+ * itself whenever the active slide changes (including the initial mount).
+ * The event bubbles and composes out of shadow DOM, so you can listen on
+ * the <deck-stage> element or on document:
+ *
+ *   document.querySelector('deck-stage').addEventListener('slidechange', (e) => {
+ *     e.detail.index         // new 0-based index
+ *     e.detail.previousIndex // previous index, or -1 on init
+ *     e.detail.total         // total slide count
+ *     e.detail.slide         // the new active slide element
+ *     e.detail.previousSlide // the prior slide element, or null on init
+ *     e.detail.reason        // 'init' | 'keyboard' | 'click' | 'tap' | 'api'
+ *   });
+ *
+ * Persistence: current slide index is saved to localStorage keyed by the
+ * document path, so refresh returns you to the same place.
+ *
+ * Usage:
+ *   <deck-stage width="1920" height="1080">
+ *     <section data-label="Title">...</section>
+ *     <section data-label="Agenda">...</section>
+ *   </deck-stage>
+ *
+ * Slides are the direct element children of <deck-stage>. Each slide is
+ * automatically tagged with:
+ *   - data-screen-label="NN Label"   (1-indexed, for comment flow)
+ *   - data-om-validate="no_overflowing_text,no_overlapping_text,slide_sized_text"
+ */
+
+(() => {
+  const DESIGN_W_DEFAULT = 1920;
+  const DESIGN_H_DEFAULT = 1080;
+  const STORAGE_PREFIX = 'deck-stage:slide:';
+  const OVERLAY_HIDE_MS = 1800;
+  const VALIDATE_ATTR = 'no_overflowing_text,no_overlapping_text,slide_sized_text';
+
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  const stylesheet = `
+    :host {
+      position: fixed;
+      inset: 0;
+      display: block;
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .canvas {
+      position: relative;
+      transform-origin: center center;
+      flex-shrink: 0;
+      background: #fff;
+      will-change: transform;
+    }
+
+    /* Slides live in light DOM (via <slot>) so authored CSS still applies.
+       We absolutely position each slotted child to stack them. */
+    ::slotted(*) {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      box-sizing: border-box !important;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    ::slotted([data-deck-active]) {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    /* Tap zones for mobile — back/forward thirds like Stories.
+       Transparent, no visible UI, don't block the overlay. */
+    .tapzones {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      z-index: 2147482000;
+      pointer-events: none;
+    }
+    .tapzone {
+      flex: 1;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Only activate tap zones on coarse pointers (touch devices). */
+    @media (hover: hover) and (pointer: fine) {
+      .tapzones { display: none; }
+    }
+
+    .overlay {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 6px) scale(0.92);
+      filter: blur(6px);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: #000;
+      color: #fff;
+      border-radius: 999px;
+      font-size: 12px;
+      font-feature-settings: "tnum" 1;
+      letter-spacing: 0.01em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 260ms ease, transform 260ms cubic-bezier(.2,.8,.2,1), filter 260ms ease;
+      transform-origin: center bottom;
+      z-index: 2147483000;
+      user-select: none;
+    }
+    .overlay[data-visible] {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+      filter: blur(0);
+    }
+
+    .btn {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: 0;
+      margin: 0;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      cursor: default;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 999px;
+      color: rgba(255,255,255,0.72);
+      transition: background 140ms ease, color 140ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .btn:active { background: rgba(255,255,255,0.18); }
+    .btn:focus { outline: none; }
+    .btn:focus-visible { outline: none; }
+    .btn::-moz-focus-inner { border: 0; }
+    .btn svg { width: 14px; height: 14px; display: block; }
+    .btn.reset {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: 0 10px 0 12px;
+      gap: 6px;
+      color: rgba(255,255,255,0.72);
+    }
+    .btn.reset .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 10px;
+      line-height: 1;
+      color: rgba(255,255,255,0.88);
+      background: rgba(255,255,255,0.12);
+      border-radius: 4px;
+    }
+
+    .count {
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      font-weight: 500;
+      padding: 0 8px;
+      min-width: 42px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .count .sep { color: rgba(255,255,255,0.45); margin: 0 3px; font-weight: 400; }
+    .count .total { color: rgba(255,255,255,0.55); }
+
+    .divider {
+      width: 1px;
+      height: 14px;
+      background: rgba(255,255,255,0.18);
+      margin: 0 2px;
+    }
+
+    /* ── Print: one page per slide, no chrome ────────────────────────────
+       The screen layout stacks every slide at inset:0 inside a scaled
+       canvas; for print we want them in document flow at the authored
+       design size so the browser paginates one slide per sheet. The
+       @page size is set from the width/height attributes via the inline
+       <style id="deck-stage-print-page"> that connectedCallback injects
+       into <head> (the @page at-rule has no effect inside shadow DOM). */
+    @media print {
+      :host {
+        position: static;
+        inset: auto;
+        background: none;
+        overflow: visible;
+        color: inherit;
+      }
+      .stage { position: static; display: block; }
+      .canvas {
+        transform: none !important;
+        width: auto !important;
+        height: auto !important;
+        background: none;
+        will-change: auto;
+      }
+      ::slotted(*) {
+        position: relative !important;
+        inset: auto !important;
+        width: var(--deck-design-w) !important;
+        height: var(--deck-design-h) !important;
+        box-sizing: border-box !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto;
+        break-after: page;
+        page-break-after: always;
+        break-inside: avoid;
+        overflow: hidden;
+      }
+      ::slotted(*:last-child) {
+        break-after: auto;
+        page-break-after: auto;
+      }
+      .overlay, .tapzones { display: none !important; }
+    }
+  `;
+
+  class DeckStage extends HTMLElement {
+    static get observedAttributes() { return ['width', 'height', 'noscale']; }
+
+    constructor() {
+      super();
+      this._root = this.attachShadow({ mode: 'open' });
+      this._index = 0;
+      this._slides = [];
+      this._notes = [];
+      this._hideTimer = null;
+      this._mouseIdleTimer = null;
+      this._storageKey = STORAGE_PREFIX + (location.pathname || '/');
+
+      this._onKey = this._onKey.bind(this);
+      this._onResize = this._onResize.bind(this);
+      this._onSlotChange = this._onSlotChange.bind(this);
+      this._onMouseMove = this._onMouseMove.bind(this);
+      this._onTapBack = this._onTapBack.bind(this);
+      this._onTapForward = this._onTapForward.bind(this);
+    }
+
+    get designWidth() {
+      return parseInt(this.getAttribute('width'), 10) || DESIGN_W_DEFAULT;
+    }
+    get designHeight() {
+      return parseInt(this.getAttribute('height'), 10) || DESIGN_H_DEFAULT;
+    }
+
+    connectedCallback() {
+      this._render();
+      this._loadNotes();
+      this._syncPrintPageRule();
+      window.addEventListener('keydown', this._onKey);
+      window.addEventListener('resize', this._onResize);
+      window.addEventListener('mousemove', this._onMouseMove, { passive: true });
+      // Initial collection + layout happens via slotchange, which fires on mount.
+    }
+
+    disconnectedCallback() {
+      window.removeEventListener('keydown', this._onKey);
+      window.removeEventListener('resize', this._onResize);
+      window.removeEventListener('mousemove', this._onMouseMove);
+      if (this._hideTimer) clearTimeout(this._hideTimer);
+      if (this._mouseIdleTimer) clearTimeout(this._mouseIdleTimer);
+    }
+
+    attributeChangedCallback() {
+      if (this._canvas) {
+        this._canvas.style.width = this.designWidth + 'px';
+        this._canvas.style.height = this.designHeight + 'px';
+        this._canvas.style.setProperty('--deck-design-w', this.designWidth + 'px');
+        this._canvas.style.setProperty('--deck-design-h', this.designHeight + 'px');
+        this._fit();
+        this._syncPrintPageRule();
+      }
+    }
+
+    _render() {
+      const style = document.createElement('style');
+      style.textContent = stylesheet;
+
+      const stage = document.createElement('div');
+      stage.className = 'stage';
+
+      const canvas = document.createElement('div');
+      canvas.className = 'canvas';
+      canvas.style.width = this.designWidth + 'px';
+      canvas.style.height = this.designHeight + 'px';
+      canvas.style.setProperty('--deck-design-w', this.designWidth + 'px');
+      canvas.style.setProperty('--deck-design-h', this.designHeight + 'px');
+
+      const slot = document.createElement('slot');
+      slot.addEventListener('slotchange', this._onSlotChange);
+      canvas.appendChild(slot);
+      stage.appendChild(canvas);
+
+      // Tap zones (mobile): left third = back, right third = forward.
+      const tapzones = document.createElement('div');
+      tapzones.className = 'tapzones export-hidden';
+      tapzones.setAttribute('aria-hidden', 'true');
+      const tzBack = document.createElement('div');
+      tzBack.className = 'tapzone tapzone--back';
+      const tzMid = document.createElement('div');
+      tzMid.className = 'tapzone tapzone--mid';
+      tzMid.style.pointerEvents = 'none';
+      const tzFwd = document.createElement('div');
+      tzFwd.className = 'tapzone tapzone--fwd';
+      tzBack.addEventListener('click', this._onTapBack);
+      tzFwd.addEventListener('click', this._onTapForward);
+      tapzones.append(tzBack, tzMid, tzFwd);
+
+      // Overlay: compact, solid black, with clickable controls.
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay export-hidden';
+      overlay.setAttribute('role', 'toolbar');
+      overlay.setAttribute('aria-label', 'Deck controls');
+      overlay.innerHTML = `
+        <button class="btn prev" type="button" aria-label="Previous slide" title="Previous (←)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>
+        </button>
+        <span class="count" aria-live="polite"><span class="current">1</span><span class="sep">/</span><span class="total">1</span></span>
+        <button class="btn next" type="button" aria-label="Next slide" title="Next (→)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+        </button>
+        <span class="divider"></span>
+        <button class="btn reset" type="button" aria-label="Reset to first slide" title="Reset (R)">Reset<span class="kbd">R</span></button>
+      `;
+
+      overlay.querySelector('.prev').addEventListener('click', () => this._go(this._index - 1, 'click'));
+      overlay.querySelector('.next').addEventListener('click', () => this._go(this._index + 1, 'click'));
+      overlay.querySelector('.reset').addEventListener('click', () => this._go(0, 'click'));
+
+      this._root.append(style, stage, tapzones, overlay);
+      this._canvas = canvas;
+      this._slot = slot;
+      this._overlay = overlay;
+      this._countEl = overlay.querySelector('.current');
+      this._totalEl = overlay.querySelector('.total');
+    }
+
+    /** @page must live in the document stylesheet — it's a no-op inside
+     *  shadow DOM. Inject/update a single <head> style tag so the print
+     *  sheet matches the design size and Save-as-PDF yields one slide per
+     *  page with no margins. */
+    _syncPrintPageRule() {
+      const id = 'deck-stage-print-page';
+      let tag = document.getElementById(id);
+      if (!tag) {
+        tag = document.createElement('style');
+        tag.id = id;
+        document.head.appendChild(tag);
+      }
+      tag.textContent =
+        '@page { size: ' + this.designWidth + 'px ' + this.designHeight + 'px; margin: 0; } ' +
+        '@media print { html, body { margin: 0 !important; padding: 0 !important; background: none !important; overflow: visible !important; height: auto !important; } ' +
+        '* { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }';
+    }
+
+    _onSlotChange() {
+      this._collectSlides();
+      this._restoreIndex();
+      this._applyIndex({ showOverlay: false, broadcast: true, reason: 'init' });
+      this._fit();
+    }
+
+    _collectSlides() {
+      const assigned = this._slot.assignedElements({ flatten: true });
+      this._slides = assigned.filter((el) => {
+        // Skip template/style/script nodes even if someone slots them.
+        const tag = el.tagName;
+        return tag !== 'TEMPLATE' && tag !== 'SCRIPT' && tag !== 'STYLE';
+      });
+
+      this._slides.forEach((slide, i) => {
+        const n = i + 1;
+        // Determine a label for comment flow: prefer explicit data-label,
+        // then an existing data-screen-label, then first heading, else "Slide".
+        let label = slide.getAttribute('data-label');
+        if (!label) {
+          const existing = slide.getAttribute('data-screen-label');
+          if (existing) {
+            // Strip any leading number the author may have included.
+            label = existing.replace(/^\s*\d+\s*/, '').trim() || existing;
+          }
+        }
+        if (!label) {
+          const h = slide.querySelector('h1, h2, h3, [data-title]');
+          if (h) label = (h.textContent || '').trim().slice(0, 40);
+        }
+        if (!label) label = 'Slide';
+        slide.setAttribute('data-screen-label', `${pad2(n)} ${label}`);
+
+        // Validation attribute for comment flow / auto-checks.
+        if (!slide.hasAttribute('data-om-validate')) {
+          slide.setAttribute('data-om-validate', VALIDATE_ATTR);
+        }
+
+        slide.setAttribute('data-deck-slide', String(i));
+      });
+
+      if (this._totalEl) this._totalEl.textContent = String(this._slides.length || 1);
+      if (this._index >= this._slides.length) this._index = Math.max(0, this._slides.length - 1);
+    }
+
+    _loadNotes() {
+      const tag = document.getElementById('speaker-notes');
+      if (!tag) { this._notes = []; return; }
+      try {
+        const parsed = JSON.parse(tag.textContent || '[]');
+        if (Array.isArray(parsed)) this._notes = parsed;
+      } catch (e) {
+        console.warn('[deck-stage] Failed to parse #speaker-notes JSON:', e);
+        this._notes = [];
+      }
+    }
+
+    _restoreIndex() {
+      try {
+        const raw = localStorage.getItem(this._storageKey);
+        if (raw != null) {
+          const n = parseInt(raw, 10);
+          if (Number.isFinite(n) && n >= 0 && n < this._slides.length) {
+            this._index = n;
+          }
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    _persistIndex() {
+      try { localStorage.setItem(this._storageKey, String(this._index)); }
+      catch (e) { /* ignore */ }
+    }
+
+    _applyIndex({ showOverlay = true, broadcast = true, reason = 'init' } = {}) {
+      if (!this._slides.length) return;
+      const prev = this._prevIndex == null ? -1 : this._prevIndex;
+      const curr = this._index;
+      this._slides.forEach((s, i) => {
+        if (i === curr) s.setAttribute('data-deck-active', '');
+        else s.removeAttribute('data-deck-active');
+      });
+      if (this._countEl) this._countEl.textContent = String(curr + 1);
+      this._persistIndex();
+
+      if (broadcast) {
+        // (1) Legacy: host-window postMessage for speaker-notes renderers.
+        try { window.postMessage({ slideIndexChanged: curr }, '*'); } catch (e) {}
+
+        // (2) In-page CustomEvent on the <deck-stage> element itself.
+        //     Bubbles and composes out of shadow DOM so slide code can listen:
+        //       document.querySelector('deck-stage').addEventListener('slidechange', e => {
+        //         e.detail.index, e.detail.previousIndex, e.detail.total, e.detail.slide, e.detail.reason
+        //       });
+        const detail = {
+          index: curr,
+          previousIndex: prev,
+          total: this._slides.length,
+          slide: this._slides[curr] || null,
+          previousSlide: prev >= 0 ? (this._slides[prev] || null) : null,
+          reason: reason, // 'init' | 'keyboard' | 'click' | 'tap' | 'api'
+        };
+        this.dispatchEvent(new CustomEvent('slidechange', {
+          detail,
+          bubbles: true,
+          composed: true,
+        }));
+      }
+
+      this._prevIndex = curr;
+      if (showOverlay) this._flashOverlay();
+    }
+
+    _flashOverlay() {
+      if (!this._overlay) return;
+      this._overlay.setAttribute('data-visible', '');
+      if (this._hideTimer) clearTimeout(this._hideTimer);
+      this._hideTimer = setTimeout(() => {
+        this._overlay.removeAttribute('data-visible');
+      }, OVERLAY_HIDE_MS);
+    }
+
+    _fit() {
+      if (!this._canvas) return;
+      // PPTX export sets noscale so the DOM capture sees authored-size
+      // geometry — the scaled canvas is in shadow DOM, so the exporter's
+      // resetTransformSelector can't reach .canvas.style.transform directly.
+      if (this.hasAttribute('noscale')) {
+        this._canvas.style.transform = 'none';
+        return;
+      }
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const s = Math.min(vw / this.designWidth, vh / this.designHeight);
+      this._canvas.style.transform = `scale(${s})`;
+    }
+
+    _onResize() { this._fit(); }
+
+    _onMouseMove() {
+      // Keep overlay visible while mouse moves; hide after idle.
+      this._flashOverlay();
+    }
+
+    _onTapBack(e) {
+      e.preventDefault();
+      this._go(this._index - 1, 'tap');
+    }
+
+    _onTapForward(e) {
+      e.preventDefault();
+      this._go(this._index + 1, 'tap');
+    }
+
+    _onKey(e) {
+      // Ignore when the user is typing.
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const key = e.key;
+      let handled = true;
+
+      if (key === 'ArrowRight' || key === 'PageDown' || key === ' ' || key === 'Spacebar') {
+        this._go(this._index + 1, 'keyboard');
+      } else if (key === 'ArrowLeft' || key === 'PageUp') {
+        this._go(this._index - 1, 'keyboard');
+      } else if (key === 'Home') {
+        this._go(0, 'keyboard');
+      } else if (key === 'End') {
+        this._go(this._slides.length - 1, 'keyboard');
+      } else if (key === 'r' || key === 'R') {
+        this._go(0, 'keyboard');
+      } else if (/^[0-9]$/.test(key)) {
+        // 1..9 jump to that slide; 0 jumps to 10.
+        const n = key === '0' ? 9 : parseInt(key, 10) - 1;
+        if (n < this._slides.length) this._go(n, 'keyboard');
+      } else {
+        handled = false;
+      }
+
+      if (handled) {
+        e.preventDefault();
+        this._flashOverlay();
+      }
+    }
+
+    _go(i, reason = 'api') {
+      if (!this._slides.length) return;
+      const clamped = Math.max(0, Math.min(this._slides.length - 1, i));
+      if (clamped === this._index) {
+        this._flashOverlay();
+        return;
+      }
+      this._index = clamped;
+      this._applyIndex({ showOverlay: true, broadcast: true, reason });
+    }
+
+    // Public API ------------------------------------------------------------
+
+    /** Current slide index (0-based). */
+    get index() { return this._index; }
+    /** Total slide count. */
+    get length() { return this._slides.length; }
+    /** Programmatically navigate. */
+    goTo(i) { this._go(i, 'api'); }
+    next() { this._go(this._index + 1, 'api'); }
+    prev() { this._go(this._index - 1, 'api'); }
+    reset() { this._go(0, 'api'); }
+  }
+
+  if (!customElements.get('deck-stage')) {
+    customElements.define('deck-stage', DeckStage);
+  }
+})();
+
+</script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+// Deck slide components — React
+// Every component uses the shared CSS classes in styles.css.
+
+const { useState, useEffect } = React;
+
+// ── Shared bits ────────────────────────────────────────────────────────────
+function SlideMeta({ num, total, chapter }) {
+  return (
+    <div className="slide-meta">
+      <span>{chapter}</span>
+      <span><span className="dot">●</span>&nbsp; {String(num).padStart(2,'0')} / {String(total).padStart(2,'0')}</span>
+    </div>
+  );
+}
+
+function Footnote({ children }) {
+  return <div className="footnote">{children}</div>;
+}
+
+// ── Code blocks with tiny syntax highlight ─────────────────────────────────
+// We hand-roll a Python tokenizer good enough for our examples.
+const PY_KEYWORDS = new Set([
+  'def','class','return','if','elif','else','for','while','in','not','and','or',
+  'import','from','as','with','try','except','finally','raise','pass','lambda',
+  'yield','assert','is','None','True','False','self','cls','global','nonlocal'
+]);
+function hlPython(src) {
+  const lines = src.split('\n');
+  return lines.map((line, i) => {
+    // comments
+    let m = line.match(/^(\s*)(#.*)$/);
+    if (m) return <div key={i}><span>{m[1]}</span><span className="c-com">{m[2]}</span></div>;
+    // tokenize rough
+    const parts = [];
+    let rest = line;
+    const re = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|#.*$|@[\w.]+|\b\d+(?:\.\d+)?\b|\b\w+\b|\s+|[^\s\w])/g;
+    let match; let idx = 0; let keyIdx = 0;
+    while ((match = re.exec(rest)) !== null) {
+      const t = match[0];
+      if (/^["']/.test(t)) parts.push(<span key={keyIdx++} className="c-str">{t}</span>);
+      else if (/^#/.test(t)) parts.push(<span key={keyIdx++} className="c-com">{t}</span>);
+      else if (/^@/.test(t)) parts.push(<span key={keyIdx++} className="c-dec">{t}</span>);
+      else if (/^\d/.test(t)) parts.push(<span key={keyIdx++} className="c-num">{t}</span>);
+      else if (PY_KEYWORDS.has(t)) {
+        if (t === 'self' || t === 'cls') parts.push(<span key={keyIdx++} className="c-self">{t}</span>);
+        else parts.push(<span key={keyIdx++} className="c-key">{t}</span>);
+      }
+      else parts.push(<span key={keyIdx++}>{t}</span>);
+    }
+    return <div key={i}>{parts.length ? parts : '\u00A0'}</div>;
+  });
+}
+
+function Code({ children, light }) {
+  return <pre className={"code" + (light ? " light" : "")}>{hlPython(children)}</pre>;
+}
+
+function CodeHeader({ tag, kind, title }) {
+  return (
+    <div className="code-header">
+      {tag && <span className={"tag " + (kind || "neut")}>{tag}</span>}
+      <span>{title}</span>
+    </div>
+  );
+}
+
+// ── Slide shells ───────────────────────────────────────────────────────────
+function Slide({ children, className = "", label }) {
+  return <section data-label={label} className={className}>{children}</section>;
+}
+
+function Frame({ children }) {
+  return <div className="frame">{children}</div>;
+}
+
+// Export to window
+Object.assign(window, {
+  Slide, Frame, SlideMeta, Footnote, Code, CodeHeader
+});
+
+</script>
+<script type="text/babel">
+// Slides 1–16: intro, principles, PyTest basics, fixtures & parametrize
+const TOTAL_SLIDES = 44;
+
+function S01_Title() {
+  return (
+    <Slide label="Title" className="hero">
+      <div className="frame" style={{justifyContent: 'space-between'}}>
+        <div>
+          <div className="tag">Talk · 60 min · Python + PyTest</div>
+          <h1>High-Value Python<br/>Unit Tests</h1>
+          <div style={{fontSize: 44, color: 'var(--muted)', marginTop: 48, maxWidth: 1400, lineHeight: 1.25}}>
+            Writing tests that keep AI tools from breaking your code.
+          </div>
+        </div>
+        <div className="meta">
+          <span>PYTEST · MOCKING · AI-SAFE TESTING</span>
+          <span>01 / {String(TOTAL_SLIDES).padStart(2,'0')}</span>
+        </div>
+      </div>
+    </Slide>
+  );
+}
+
+function S02_TwoJobs() {
+  return (
+    <Slide label="Two jobs">
+      <SlideMeta num={2} total={TOTAL_SLIDES} chapter="Why tests now" />
+      <Frame>
+        <div className="eyebrow">The premise</div>
+        <h1 className="title">Tests do two jobs now.</h1>
+        <div className="two-col" style={{marginTop: 40}}>
+          <div className="col">
+            <div className="pill">Engineering job</div>
+            <div style={{fontSize: 40, marginTop: 24, lineHeight: 1.3, color: 'var(--ink-2)'}}>
+              Catch regressions, enable refactoring, document behavior, ship with confidence.
+            </div>
+          </div>
+          <div className="col">
+            <div className="pill">AI-safety job</div>
+            <div style={{fontSize: 40, marginTop: 24, lineHeight: 1.3, color: 'var(--ink-2)'}}>
+              Stop AI tools from silently changing what your code does — even when the diff looks fine.
+            </div>
+          </div>
+        </div>
+        <Footnote>The same tests protect humans and AI agents. Don't build two suites.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S03_CoverageNotGoal() {
+  return (
+    <Slide label="Coverage isn't the goal">
+      <SlideMeta num={3} total={TOTAL_SLIDES} chapter="Why tests now" />
+      <Frame>
+        <div className="eyebrow">Mental model</div>
+        <h1 className="title">Coverage is not the goal.<br/>Behavior protection is.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <div className="callout bad">
+              <span className="label">Coverage thinking</span>
+              "We hit 92% of lines. Ship it."<br/>
+              Measures what executed, not what matters.
+            </div>
+          </div>
+          <div className="col">
+            <div className="callout good">
+              <span className="label">Behavior thinking</span>
+              "If this contract breaks, a test fails."<br/>
+              Measures what's protected.
+            </div>
+          </div>
+        </div>
+        <Footnote>100% coverage with shallow tests is a false sense of safety — for humans AND for AI diffs.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S04_FiveProperties() {
+  const props = [
+    {n: "01", t: "Focused", d: "Exercises one behavior. If it fails, you know what broke."},
+    {n: "02", t: "Deterministic", d: "Same inputs, same result. No time, randomness, or network."},
+    {n: "03", t: "Readable", d: "The test reads like a spec. The failure message explains itself."},
+    {n: "04", t: "Fast", d: "Runs in milliseconds. Fast suites get run; slow ones get skipped."},
+    {n: "05", t: "Behavior-bound", d: "Asserts observable outcomes, not implementation details."},
+  ];
+  return (
+    <Slide label="Five properties">
+      <SlideMeta num={4} total={TOTAL_SLIDES} chapter="Why tests now" />
+      <Frame>
+        <div className="eyebrow">Working definition</div>
+        <h1 className="title">A high-value test has five properties.</h1>
+        <div className="prop-grid">
+          {props.map(p => (
+            <div key={p.n} className="prop">
+              <div className="n">{p.n}</div>
+              <h3>{p.t}</h3>
+              <p>{p.d}</p>
+            </div>
+          ))}
+        </div>
+        <Footnote>Miss any of these and the test starts costing more than it protects.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S05_LowValueWorse() {
+  return (
+    <Slide label="Low-value tests">
+      <SlideMeta num={5} total={TOTAL_SLIDES} chapter="Why tests now" />
+      <Frame>
+        <div className="eyebrow">The bar works both ways</div>
+        <h1 className="title">Low-value tests are worse<br/>than no tests.</h1>
+        <div className="compare" style={{marginTop: 30}}>
+          <div className="col-h bad">Low-value</div>
+          <div className="col-h good">High-value</div>
+          <div className="cell bad-side">Re-asserts the implementation — breaks on any refactor.</div>
+          <div className="cell">Asserts the contract — survives refactors.</div>
+          <div className="cell bad-side">Flakes on CI, gets re-run, eventually gets ignored.</div>
+          <div className="cell">Deterministic. A red light means something red happened.</div>
+          <div className="cell bad-side">Asserts call counts between <em>internal</em> helpers.</div>
+          <div className="cell">Asserts the side effect at the boundary — and pins its arguments.</div>
+          <div className="cell bad-side">Trains the team (and AI) to ignore failures.</div>
+          <div className="cell">Failures are always actionable.</div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S06_PyTestEnabler() {
+  return (
+    <Slide label="PyTest is the enabler">
+      <SlideMeta num={6} total={TOTAL_SLIDES} chapter="PyTest as a tool" />
+      <Frame>
+        <div className="eyebrow">Tooling</div>
+        <h1 className="title">PyTest is the enabler,<br/>not the headline.</h1>
+        <div style={{fontSize: 40, color: 'var(--muted)', maxWidth: 1400, lineHeight: 1.3, marginTop: 10}}>
+          The goal is high-value tests. PyTest just removes the friction — less ceremony, better failures, fewer reasons to skip writing a test.
+        </div>
+        <div className="three-col" style={{marginTop: 60, flex: 'none'}}>
+          <div className="col">
+            <div className="pill">Plain assert</div>
+            <div style={{marginTop: 20, fontSize: 28, color: 'var(--ink-2)'}}>No self.assertEqual zoo. Just Python.</div>
+          </div>
+          <div className="col">
+            <div className="pill">Fixtures</div>
+            <div style={{marginTop: 20, fontSize: 28, color: 'var(--ink-2)'}}>Setup as arguments, not inheritance.</div>
+          </div>
+          <div className="col">
+            <div className="pill">Parametrize</div>
+            <div style={{marginTop: 20, fontSize: 28, color: 'var(--ink-2)'}}>One test, many cases, clear failures.</div>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S07_AssertBeatsUnittest() {
+  return (
+    <Slide label="Plain assert">
+      <SlideMeta num={7} total={TOTAL_SLIDES} chapter="PyTest as a tool" />
+      <Frame>
+        <h1 className="title title-sm">Plain <code className="inline">assert</code> beats unittest noise.</h1>
+        <div className="diff" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Before" kind="bad" title="unittest — ceremony everywhere" />
+            <Code>{`class TestCart(unittest.TestCase):
+    def test_totals(self):
+        cart = Cart()
+        cart.add(Item("book", 10))
+        cart.add(Item("pen", 2))
+        self.assertEqual(cart.total(), 12)
+        self.assertEqual(cart.count(), 2)
+        self.assertTrue(cart.is_populated())`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="After" kind="good" title="pytest — just Python" />
+            <Code>{`def test_cart_totals():
+    cart = Cart()
+    cart.add(Item("book", 10))
+    cart.add(Item("pen", 2))
+
+    assert cart.total() == 12
+    assert cart.count() == 2
+    assert cart.is_populated()`}</Code>
+          </div>
+        </div>
+        <Footnote>PyTest rewrites `assert` to give rich diffs on failure — no helper method needed.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S08_NameTheBehavior() {
+  return (
+    <Slide label="Name the behavior">
+      <SlideMeta num={8} total={TOTAL_SLIDES} chapter="PyTest as a tool" />
+      <Frame>
+        <h1 className="title title-sm">A test's name should describe the behavior.</h1>
+        <div className="diff" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Low signal" kind="bad" title="What does this test even mean?" />
+            <Code>{`def test_cart_1():
+    ...
+
+def test_add_works():
+    ...
+
+def test_total():
+    ...`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="High signal" kind="good" title="Failure output reads as a spec" />
+            <Code>{`def test_empty_cart_total_is_zero():
+    ...
+
+def test_cart_totals_items_with_tax():
+    ...
+
+def test_negative_quantity_raises():
+    ...`}</Code>
+          </div>
+        </div>
+        <Footnote>When CI fails, the test name is the headline. Make it say something.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S09_AAA() {
+  return (
+    <Slide label="Arrange-Act-Assert">
+      <SlideMeta num={9} total={TOTAL_SLIDES} chapter="PyTest as a tool" />
+      <Frame>
+        <h1 className="title title-sm">Arrange-Act-Assert keeps tests readable.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Structure" kind="good" title="Three blocks, in order" />
+            <Code>{`def test_discount_applies_to_total():
+    # Arrange
+    cart = Cart()
+    cart.add(Item("book", price=19.99))
+
+    # Act
+    cart.apply_discount(0.15)
+
+    # Assert
+    assert cart.total() == pytest.approx(16.99, rel=1e-3)`}</Code>
+          </div>
+          <div className="col" style={{justifyContent: 'center'}}>
+            <div style={{fontSize: 36, lineHeight: 1.35, color: 'var(--ink-2)'}}>
+              <div style={{marginBottom: 20}}><strong>Arrange</strong> — build the world the test needs.</div>
+              <div style={{marginBottom: 20}}><strong>Act</strong> — exactly one thing you're measuring.</div>
+              <div><strong>Assert</strong> — observable outcome, not internal state.</div>
+              <div style={{marginTop: 40, fontSize: 28, color: 'var(--muted)'}}>If you can't separate these cleanly, the test is trying to do too much.</div>
+            </div>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S10_OneBehavior() {
+  return (
+    <Slide label="One behavior">
+      <SlideMeta num={10} total={TOTAL_SLIDES} chapter="PyTest as a tool" />
+      <Frame>
+        <h1 className="title title-sm">One behavior per test.</h1>
+        <div className="diff" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Kitchen sink" kind="bad" title="What failed? You'll find out after fixing 2 others." />
+            <Code>{`def test_cart_behavior():
+    cart = Cart()
+    assert cart.total() == 0
+    cart.add(Item("book", 10))
+    assert cart.total() == 10
+    cart.apply_discount(0.5)
+    assert cart.total() == 5
+    cart.clear()
+    assert cart.count() == 0`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="Focused" kind="good" title="Each failure points to one behavior" />
+            <Code>{`def test_empty_cart_total_is_zero():
+    assert Cart().total() == 0
+
+def test_adding_item_increases_total():
+    cart = Cart()
+    cart.add(Item("book", 10))
+    assert cart.total() == 10
+
+def test_discount_halves_total():
+    cart = make_cart_with_book()
+    cart.apply_discount(0.5)
+    assert cart.total() == 5`}</Code>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S11_TestTheContract() {
+  return (
+    <Slide label="Test the contract">
+      <SlideMeta num={11} total={TOTAL_SLIDES} chapter="PyTest as a tool" />
+      <Frame>
+        <h1 className="title title-sm">Test the contract, not the implementation.</h1>
+        <div className="diff" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Implementation-bound" kind="bad" title="Breaks on any refactor" />
+            <Code>{`def test_cart_uses_list_internally():
+    cart = Cart()
+    cart.add(Item("book", 10))
+    # Tests the data structure, not the behavior.
+    assert isinstance(cart._items, list)
+    assert cart._items[0].name == "book"
+    assert cart._total_cache is None`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="Contract-bound" kind="good" title="Survives refactors; fails when behavior changes" />
+            <Code>{`def test_added_item_appears_in_total():
+    cart = Cart()
+    cart.add(Item("book", price=10))
+
+    # Observable outcome only.
+    assert cart.total() == 10
+    assert cart.count() == 1`}</Code>
+          </div>
+        </div>
+        <Footnote>Rule of thumb: if you reach through `_private`, you're testing the implementation.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S12_Fixtures() {
+  return (
+    <Slide label="Fixtures">
+      <SlideMeta num={12} total={TOTAL_SLIDES} chapter="Fixtures & parametrize" />
+      <Frame>
+        <h1 className="title title-sm">Fixtures replace setup boilerplate.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Define once" kind="good" title="Setup as a function that returns the thing" />
+            <Code>{`@pytest.fixture
+def empty_cart():
+    return Cart()
+
+@pytest.fixture
+def stocked_cart(empty_cart):
+    empty_cart.add(Item("book", 10))
+    empty_cart.add(Item("pen", 2))
+    return empty_cart`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="Use anywhere" kind="good" title="Just ask for it as an argument" />
+            <Code>{`def test_empty_cart_has_no_items(empty_cart):
+    assert empty_cart.count() == 0
+
+def test_stocked_cart_totals(stocked_cart):
+    assert stocked_cart.total() == 12
+
+def test_can_clear_stocked_cart(stocked_cart):
+    stocked_cart.clear()
+    assert stocked_cart.count() == 0`}</Code>
+          </div>
+        </div>
+        <Footnote>Fixtures compose — `stocked_cart` builds on `empty_cart` just by asking for it.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S13_FixtureScope() {
+  return (
+    <Slide label="Fixture scope">
+      <SlideMeta num={13} total={TOTAL_SLIDES} chapter="Fixtures & parametrize" />
+      <Frame>
+        <h1 className="title title-sm">Fixture scope controls cost and isolation.</h1>
+        <div className="three-col" style={{marginTop: 30}}>
+          <div className="col">
+            <CodeHeader tag="function" kind="neut" title="default" />
+            <Code>{`@pytest.fixture
+def cart():
+    return Cart()`}</Code>
+            <div style={{marginTop: 16, fontSize: 24, color: 'var(--muted)'}}>Fresh per test. Safest default.</div>
+          </div>
+          <div className="col">
+            <CodeHeader tag="module" kind="neut" title="shared" />
+            <Code>{`@pytest.fixture(scope="module")
+def client():
+    return ApiClient()`}</Code>
+            <div style={{marginTop: 16, fontSize: 24, color: 'var(--muted)'}}>One per file. Fine for read-only resources.</div>
+          </div>
+          <div className="col">
+            <CodeHeader tag="session" kind="neut" title="expensive" />
+            <Code>{`@pytest.fixture(scope="session")
+def rules():
+    return load_pricing_rules(
+        "rules.yaml"
+    )`}</Code>
+            <div style={{marginTop: 16, fontSize: 24, color: 'var(--muted)'}}>Once per run. For slow, immutable setup.</div>
+          </div>
+        </div>
+        <Footnote>Default to function scope. Widen only when the fixture is expensive AND safe to share.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S14_Conftest() {
+  return (
+    <Slide label="conftest.py">
+      <SlideMeta num={14} total={TOTAL_SLIDES} chapter="Fixtures & parametrize" />
+      <Frame>
+        <h1 className="title title-sm"><code className="inline">conftest.py</code> shares fixtures without imports.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="tests/conftest.py" kind="good" title="Auto-discovered by every test below" />
+            <Code>{`import pytest
+from myapp import db
+
+@pytest.fixture
+def test_db():
+    conn = db.connect(":memory:")
+    db.migrate(conn)
+    yield conn
+    conn.close()`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="tests/test_orders.py" kind="good" title="No import needed" />
+            <Code>{`def test_order_persists(test_db):
+    save_order(test_db, order)
+    assert fetch_order(test_db, id=1)
+
+def test_duplicate_rejected(test_db):
+    save_order(test_db, order)
+    with pytest.raises(Duplicate):
+        save_order(test_db, order)`}</Code>
+          </div>
+        </div>
+        <Footnote>Nested conftest files scope fixtures to subdirectories — no magic globals.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S15_Parametrize() {
+  return (
+    <Slide label="Parametrize">
+      <SlideMeta num={15} total={TOTAL_SLIDES} chapter="Fixtures & parametrize" />
+      <Frame>
+        <h1 className="title title-sm">Parametrize instead of copy-pasting tests.</h1>
+        <div className="diff" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Copy-paste" kind="bad" title="Edge cases drift apart over time" />
+            <Code>{`def test_email_ok_1():
+    assert is_valid_email("a@b.co")
+
+def test_email_ok_2():
+    assert is_valid_email("first.last@x.io")
+
+def test_email_bad_1():
+    assert not is_valid_email("no-at")
+
+def test_email_bad_2():
+    assert not is_valid_email("")`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="Parametrized" kind="good" title="One test, six cases, one table to read" />
+            <Code>{`@pytest.mark.parametrize("email, valid", [
+    ("a@b.co",              True),
+    ("first.last@x.io",     True),
+    ("no-at-sign.com",      False),
+    ("",                    False),
+    ("user@",               False),
+    ("@domain.com",         False),
+])
+def test_email_validation(email, valid):
+    assert is_valid_email(email) is valid`}</Code>
+          </div>
+        </div>
+        <Footnote>Each row is a named test in PyTest's output. Adding a case = adding a row.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S16_RaisesAndApprox() {
+  return (
+    <Slide label="raises & approx">
+      <SlideMeta num={16} total={TOTAL_SLIDES} chapter="Fixtures & parametrize" />
+      <Frame>
+        <h1 className="title title-sm">Test failure contracts explicitly.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="pytest.raises" kind="good" title="Assert the shape of the failure, not just that it failed" />
+            <Code>{`def test_negative_quantity_raises():
+    cart = Cart()
+    with pytest.raises(ValueError, match="quantity must be"):
+        cart.add(Item("book", 10), quantity=-1)`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="pytest.approx" kind="good" title="Float equality lies — use approx" />
+            <Code>{`def test_discount_applies_to_total():
+    cart = Cart()
+    cart.add(Item("book", 19.99))
+    cart.apply_discount(0.15)
+
+    assert cart.total() == pytest.approx(
+        16.99, rel=1e-3,
+    )`}</Code>
+          </div>
+        </div>
+        <Footnote>AI especially likes to assert raw floats. `approx` stops those tests from flaking on one machine and not another.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+Object.assign(window, {
+  TOTAL_SLIDES,
+  S01_Title, S02_TwoJobs, S03_CoverageNotGoal, S04_FiveProperties, S05_LowValueWorse,
+  S06_PyTestEnabler, S07_AssertBeatsUnittest, S08_NameTheBehavior, S09_AAA, S10_OneBehavior,
+  S11_TestTheContract, S12_Fixtures, S13_FixtureScope, S14_Conftest, S15_Parametrize, S16_RaisesAndApprox,
+});
+
+</script>
+<script type="text/babel">
+// Slides 17–30: markers, mocking section (the deep dive), determinism
+
+function S17_Markers() {
+  return (
+    <Slide label="Markers">
+      <SlideMeta num={17} total={TOTAL_SLIDES} chapter="Fixtures & parametrize" />
+      <Frame>
+        <h1 className="title title-sm">Markers organize the suite.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="tests" kind="good" title="Tag tests by kind" />
+            <Code>{`@pytest.mark.slow
+def test_full_report_generation(): ...
+
+@pytest.mark.integration
+def test_real_stripe_webhook(): ...
+
+@pytest.mark.skip(reason="flaky on macOS CI")
+def test_file_watcher(): ...
+
+@pytest.mark.xfail(strict=True)
+def test_known_bug_tracked_in_1234(): ...`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="CLI" kind="good" title="Run the right slice" />
+            <Code light>{`# Fast feedback loop — unit only
+$ pytest -m "not slow and not integration"
+
+# Full suite on CI
+$ pytest
+
+# Pre-merge — include integration
+$ pytest -m "not slow"
+
+# Just one module, last failed
+$ pytest tests/test_orders.py --lf`}</Code>
+          </div>
+        </div>
+        <Footnote>Register custom markers in <code className="inline">pyproject.toml</code> so typos become warnings.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+// ── Chapter divider: Mocking ─────────────────────────────────────────────
+function S18_MockingChapter() {
+  return (
+    <Slide label="Chapter: Mocking" className="chapter">
+      <SlideMeta num={18} total={TOTAL_SLIDES} chapter="Part two" />
+      <Frame>
+        <div className="chapter-num">PART TWO · MOCKING & PATCHING</div>
+        <h1 className="title title-lg" style={{color: 'var(--bg)'}}>Mocking protects boundaries,<br/>not logic.</h1>
+        <div style={{fontSize: 36, color: '#9ea4b0', maxWidth: 1400, marginTop: 40, lineHeight: 1.3}}>
+          Mock the network, the clock, the payment gateway — the things you don't own. Never mock the thing under test.
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S19_PatchWhereUsed() {
+  return (
+    <Slide label="Patch where used">
+      <SlideMeta num={19} total={TOTAL_SLIDES} chapter="Mocking" />
+      <Frame>
+        <h1 className="title title-sm">Patch where the object is <em>used</em>,<br/>not where it's defined.</h1>
+        <div className="diff" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Wrong" kind="bad" title="Patched — but receipts.py already imported the real one" />
+            <Code>{`# myapp/receipts.py
+from datetime import datetime
+from uuid import uuid4
+
+def issue(order):
+    return {"id": uuid4(),
+            "ts": datetime.utcnow()}
+
+# test — no effect
+with patch("datetime.datetime"), \\
+     patch("uuid.uuid4"):
+    receipts.issue(order)   # real now(), real uuid`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="Right" kind="good" title="Patch the names receipts.py bound" />
+            <Code>{`# Patch the names receipts.py bound.
+with patch("myapp.receipts.datetime") as m_dt, \\
+     patch("myapp.receipts.uuid4")    as m_uu:
+    m_dt.utcnow.return_value = datetime(2025, 1, 1)
+    m_uu.return_value = UUID(int=0)
+
+    r = receipts.issue(order)
+
+    assert r == {
+        "id":    UUID(int=0),
+        "ts":    datetime(2025, 1, 1),
+        "order": order.id,
+    }`}</Code>
+          </div>
+        </div>
+        <Footnote>Rule: patch the <em>attribute on the module that looked it up</em>. <code className="inline">from X import Y</code> creates a new local name — patch <em>that</em> name.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S20_FakesOverMocks() {
+  return (
+    <Slide label="Fakes over mocks">
+      <SlideMeta num={20} total={TOTAL_SLIDES} chapter="Mocking" />
+      <Frame>
+        <h1 className="title title-sm">Prefer fakes over mocks when you can.</h1>
+        <div className="diff" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Mock" kind="bad" title="Brittle — encodes the call, not the behavior" />
+            <Code>{`def test_session_expires():
+    clock = MagicMock()
+    clock.now.side_effect = [1000, 1001, 1062]
+    session = Session(clock=clock, ttl=60)
+
+    session.touch()
+    assert session.is_expired()
+    # Fails if Session calls clock.now()
+    # a different number of times.`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="Fake" kind="good" title="Small real implementation — behaves like the thing" />
+            <Code>{`class FakeClock:
+    def __init__(self, now): self._now = now
+    def now(self):           return self._now
+    def advance(self, secs): self._now += secs
+
+def test_session_expires():
+    clock = FakeClock(now=1000)
+    session = Session(clock=clock, ttl=60)
+    clock.advance(61)
+    assert session.is_expired()`}</Code>
+          </div>
+        </div>
+        <Footnote>A ten-line fake is usually clearer than five MagicMock setups — and survives refactors.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S21_MockReturnNotCallGraph() {
+  return (
+    <Slide label="Mock return values">
+      <SlideMeta num={21} total={TOTAL_SLIDES} chapter="Mocking" />
+      <Frame>
+        <h1 className="title title-sm">The result is the contract.<br/>Assert the whole object.</h1>
+        <div className="diff" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Too loose" kind="bad" title="Peeking at one field; the rest can drift" />
+            <Code>{`def test_places_order(mock_payments):
+    order = orders.place_order(user_id=1, sku="X", qty=2)
+
+    # One attribute, one kwarg — the rest
+    # of the object and the call are free
+    # to drift under an AI refactor.
+    assert order.status == "paid"
+    mock_payments.charge.assert_called_once()
+
+    # USD → EUR slips through silently.`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="Locked down" kind="good" title="Whole-object equality + every kwarg pinned" />
+            <Code>{`def test_charges_card(mock_payments):
+    mock_payments.charge.return_value = ok()
+
+    order = orders.place_order(user_id=1, sku="X", qty=2)
+
+    assert order == Order(
+        id=ANY, user_id=1, sku="X", qty=2,
+        total=20, status="paid", charge_id="ch_123",
+    )
+    mock_payments.charge.assert_called_once_with(
+        user_id=1, amount=20, currency="USD",
+        idempotency_key="ord-1", metadata={"sku":"X"})`}</Code>
+          </div>
+        </div>
+        <Footnote>Equality against the whole object (and every kwarg on the call) pins the contract. For genuinely-variable fields — UUIDs, timestamps — use <code className="inline">ANY</code> or a matcher. Bonus: one failure lists <em>every</em> drift, not just the first.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S22_AntiPatternMockingSUT() {
+  return (
+    <Slide label="Anti-pattern: mocking the SUT">
+      <SlideMeta num={22} total={TOTAL_SLIDES} chapter="Mocking" />
+      <Frame>
+        <h1 className="title title-sm">Never mock the thing you're testing.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Always passes" kind="bad" title="This proves nothing about place_order" />
+            <Code>{`def test_place_order():
+    with patch(
+        "myapp.orders.place_order",
+        return_value={"id": 1, "status": "paid"},
+    ):
+        result = orders.place_order(user_id=1, sku="X")
+
+    assert result["status"] == "paid"
+    # We tested our own mock.`}</Code>
+          </div>
+          <div className="col" style={{justifyContent: 'center'}}>
+            <div className="callout bad">
+              <span className="label">Smell</span>
+              If the unit under test is in the patch target path, stop.
+            </div>
+            <div style={{marginTop: 30, fontSize: 30, color: 'var(--ink-2)', lineHeight: 1.35}}>
+              AI-generated tests fall into this <em>constantly</em> — the fastest path to a green test is to patch the thing being tested. Review every AI test for this pattern before merging.
+            </div>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S23_FixturesForMocks() {
+  return (
+    <Slide label="Fixture-based mocks">
+      <SlideMeta num={23} total={TOTAL_SLIDES} chapter="Mocking" />
+      <Frame>
+        <h1 className="title title-sm">Fixtures make mocks reusable.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="tests/conftest.py" kind="good" title="Define the mock once" />
+            <Code>{`@pytest.fixture
+def mock_payments():
+    with patch(
+        "myapp.orders.payments",
+        autospec=True,
+    ) as m:
+        m.charge.return_value = {
+            "status": "ok", "id": "ch_123",
+        }
+        yield m`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="tests/test_orders.py" kind="good" title="Opt in per test" />
+            <Code>{`def test_success_charges_card(mock_payments):
+    orders.place_order(user_id=1, sku="X", qty=2)
+    mock_payments.charge.assert_called_once_with(
+        user_id=1, amount=20, currency="USD",
+        idempotency_key="ord-1",
+        metadata={"sku": "X"},
+    )
+
+def test_decline_raises(mock_payments):
+    mock_payments.charge.side_effect = CardDeclined()
+    with pytest.raises(OrderFailed):
+        orders.place_order(user_id=1, sku="X", qty=1)`}</Code>
+          </div>
+        </div>
+        <Footnote>Reusable patches keep test code short and — more importantly — consistent across the suite.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S24_Autouse() {
+  return (
+    <Slide label="autouse=True">
+      <SlideMeta num={24} total={TOTAL_SLIDES} chapter="Mocking" />
+      <Frame>
+        <h1 className="title title-sm"><code className="inline">autouse=True</code> patches the whole module for free.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="conftest.py" kind="good" title="Every test inherits the patch" />
+            <Code>{`# Applied to every test in this directory.
+@pytest.fixture(autouse=True)
+def _no_real_network(monkeypatch):
+    def _boom(*a, **kw):
+        raise RuntimeError("real HTTP in a test")
+    monkeypatch.setattr("socket.socket.connect", _boom)
+
+@pytest.fixture(autouse=True)
+def _frozen_clock(monkeypatch):
+    fixed = datetime(2025, 1, 1, 12, 0, 0)
+    class _DT(datetime):
+        @classmethod
+        def utcnow(cls):  return fixed
+        @classmethod
+        def now(cls, tz=None):  return fixed
+    monkeypatch.setattr("myapp.receipts.datetime", _DT)
+    monkeypatch.setattr("myapp.orders.datetime",  _DT)`}</Code>
+          </div>
+          <div className="col" style={{justifyContent: 'center'}}>
+            <div style={{fontSize: 32, color: 'var(--ink-2)', lineHeight: 1.35}}>
+              <strong>Why it matters:</strong>
+              <ul className="clean" style={{marginTop: 20, fontSize: 30}}>
+                <li>— Guarantees every test gets the safety rail, even tests you haven't written yet.</li>
+                <li>— No "I forgot to pass the fixture" class of bug.</li>
+                <li>— AI-generated tests get the protection automatically.</li>
+              </ul>
+              <div style={{marginTop: 30, fontSize: 26, color: 'var(--muted)'}}>
+                Best targets: network, clock, randomness, filesystem writes, logging side-effects.
+              </div>
+            </div>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S25_AutouseTradeoffs() {
+  return (
+    <Slide label="autouse tradeoffs">
+      <SlideMeta num={25} total={TOTAL_SLIDES} chapter="Mocking" />
+      <Frame>
+        <h1 className="title title-sm"><code className="inline">autouse</code> is powerful. Use it surgically.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <div className="callout good">
+              <span className="label">Good uses</span>
+              Blocking real network, freezing the clock, routing logs to a buffer, redirecting data dirs to <code className="inline">tmp_path</code>.
+            </div>
+            <div className="callout good" style={{marginTop: 24}}>
+              <span className="label">The rule</span>
+              <em>Ambient safety rails, not business logic.</em>
+            </div>
+          </div>
+          <div className="col">
+            <div className="callout bad">
+              <span className="label">Bad uses</span>
+              Pre-populating domain state. Auto-mocking business objects. Anything a reader would need to know about to understand a specific test.
+            </div>
+            <div className="callout bad" style={{marginTop: 24}}>
+              <span className="label">Warning sign</span>
+              A test passes, you delete the autouse fixture, and you can't tell why it now fails.
+            </div>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S26_Autospec() {
+  return (
+    <Slide label="autospec">
+      <SlideMeta num={26} total={TOTAL_SLIDES} chapter="Mocking" />
+      <Frame>
+        <h1 className="title title-sm">Spec your mocks or they'll lie to you.</h1>
+        <div className="diff" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="No spec" kind="bad" title="Typo-tolerant — in the worst way" />
+            <Code>{`with patch("myapp.orders.payments") as m:
+    m.chrage.return_value = ok()   # typo
+    orders.place_order(...)
+    m.chrage.assert_called_once()  # passes
+
+# The real payments.charge is never called.
+# The test is green. Production breaks.`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="autospec=True" kind="good" title="Signature-enforced mock" />
+            <Code>{`with patch(
+    "myapp.orders.payments", autospec=True,
+) as m:
+    m.chrage.return_value = ok()
+    # AttributeError: Mock has no
+    # attribute 'chrage'`}</Code>
+            <div style={{marginTop: 24, fontSize: 26, color: 'var(--muted)'}}>
+              <code className="inline">autospec=True</code> mirrors the real object's attributes and signatures. The mock can't drift from the real API.
+            </div>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S27_Determinism() {
+  return (
+    <Slide label="Determinism">
+      <SlideMeta num={27} total={TOTAL_SLIDES} chapter="Determinism" />
+      <Frame>
+        <h1 className="title title-sm">Deterministic tests don't flake.</h1>
+        <div style={{fontSize: 40, color: 'var(--muted)', marginTop: 10, maxWidth: 1500, lineHeight: 1.3}}>
+          A flaky test trains your team — and your AI assistant — to ignore failures. That's worse than no test at all.
+        </div>
+        <div className="three-col" style={{marginTop: 60, flex: 'none'}}>
+          <div className="col">
+            <div className="pill bad">Time</div>
+            <div style={{marginTop: 18, fontSize: 28, color: 'var(--ink-2)'}}>Freeze it. Inject a clock.</div>
+          </div>
+          <div className="col">
+            <div className="pill bad">Randomness</div>
+            <div style={{marginTop: 18, fontSize: 28, color: 'var(--ink-2)'}}>Seed it. Or inject the random source.</div>
+          </div>
+          <div className="col">
+            <div className="pill bad">I/O</div>
+            <div style={{marginTop: 18, fontSize: 28, color: 'var(--ink-2)'}}>Isolate via <code className="inline">tmp_path</code>. Never touch real files.</div>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S28_FreezeTime() {
+  return (
+    <Slide label="Freeze time & randomness">
+      <SlideMeta num={28} total={TOTAL_SLIDES} chapter="Determinism" />
+      <Frame>
+        <h1 className="title title-sm">Freeze time, freeze randomness.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Time" kind="good" title="freezegun, or inject a clock" />
+            <Code>{`from freezegun import freeze_time
+
+@freeze_time("2025-01-15 09:00:00")
+def test_expiry_24h_later():
+    token = mint_token(ttl_hours=24)
+    assert token.expires_at == datetime(
+        2025, 1, 16, 9, 0, 0
+    )`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="Randomness" kind="good" title="Seed in an autouse fixture" />
+            <Code>{`@pytest.fixture(autouse=True)
+def _seed_random():
+    random.seed(0)
+    # numpy, torch, etc. too if you use them.
+
+def test_shuffle_deterministic():
+    deck = list(range(5))
+    random.shuffle(deck)
+    assert deck == [2, 1, 0, 4, 3]`}</Code>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S29_TmpPath() {
+  return (
+    <Slide label="tmp_path">
+      <SlideMeta num={29} total={TOTAL_SLIDES} chapter="Determinism" />
+      <Frame>
+        <h1 className="title title-sm">Isolate the filesystem with <code className="inline">tmp_path</code>.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Dangerous" kind="bad" title="State leaks between runs, between developers" />
+            <Code>{`def test_report_written():
+    generate_report("/tmp/report.csv")
+    assert os.path.exists("/tmp/report.csv")
+    # Survives the test. Pollutes the next run.
+    # Different on CI than local.`}</Code>
+          </div>
+          <div className="col">
+            <CodeHeader tag="Isolated" kind="good" title="Per-test temp dir, auto-cleaned" />
+            <Code>{`def test_report_written(tmp_path):
+    out = tmp_path / "report.csv"
+    generate_report(out)
+
+    assert out.exists()
+    assert "total" in out.read_text()`}</Code>
+          </div>
+        </div>
+        <Footnote><code className="inline">tmp_path</code> and <code className="inline">monkeypatch</code> are built-in fixtures — no import, just ask.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S30_FastTestsGetRun() {
+  return (
+    <Slide label="Fast tests get run">
+      <SlideMeta num={30} total={TOTAL_SLIDES} chapter="Determinism" />
+      <Frame>
+        <div className="eyebrow">Observation</div>
+        <h1 className="title">Fast tests get run.<br/>Slow tests get skipped.</h1>
+        <div style={{display: 'flex', alignItems: 'flex-end', gap: 120, marginTop: 40}}>
+          <div className="stat">
+            <div className="n">&lt; 5s</div>
+            <div className="t">Feedback loop while coding. Tests run on save.</div>
+          </div>
+          <div className="stat">
+            <div className="n" style={{color: 'var(--muted)'}}>~30s</div>
+            <div className="t">Run before committing. Sometimes.</div>
+          </div>
+          <div className="stat">
+            <div className="n" style={{color: 'var(--bad)'}}>&gt; 2m</div>
+            <div className="t">"I'll let CI run it." Eventually: "CI was red? Didn't notice."</div>
+          </div>
+        </div>
+        <Footnote>Split slow integration tests behind a marker. Keep the default <code className="inline">pytest</code> invocation under 10 seconds for as long as you can.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+Object.assign(window, {
+  S17_Markers, S18_MockingChapter, S19_PatchWhereUsed, S20_FakesOverMocks, S21_MockReturnNotCallGraph,
+  S22_AntiPatternMockingSUT, S23_FixturesForMocks, S24_Autouse, S25_AutouseTradeoffs, S26_Autospec,
+  S27_Determinism, S28_FreezeTime, S29_TmpPath, S30_FastTestsGetRun,
+});
+
+</script>
+<script type="text/babel">
+// Slides 31–44: AI safety, close
+
+function S31_AIChapter() {
+  return (
+    <Slide label="Chapter: AI safety" className="chapter">
+      <SlideMeta num={31} total={TOTAL_SLIDES} chapter="Part three" />
+      <Frame>
+        <div className="chapter-num">PART THREE · TESTS AS AI GUARDRAILS</div>
+        <h1 className="title title-lg" style={{color: 'var(--bg)'}}>Tests are executable<br/>specifications.</h1>
+        <div style={{fontSize: 36, color: '#9ea4b0', maxWidth: 1400, marginTop: 40, lineHeight: 1.3}}>
+          A test tells humans what the code must do — and forces AI-generated changes to satisfy the same contract.
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S32_PlausibleNotCorrect() {
+  return (
+    <Slide label="Plausible ≠ correct">
+      <SlideMeta num={32} total={TOTAL_SLIDES} chapter="AI safety" />
+      <Frame>
+        <h1 className="title title-sm">AI writes plausible code.<br/>Tests tell you if it's <em>correct</em>.</h1>
+        <div className="diff" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Looks fine" kind="bad" title="Original" />
+            <Code>{`def discount_price(price, pct):
+    if pct < 0 or pct > 1:
+        raise ValueError("bad pct")
+    return round(price * (1 - pct), 2)`}</Code>
+            <CodeHeader tag="AI refactor" kind="bad" title="Also looks fine — different behavior" />
+            <Code>{`def discount_price(price, pct):
+    # "cleaned up"
+    return round(price * (1 - pct), 2)
+    # accepts pct=1.5 → negative price`}</Code>
+          </div>
+          <div className="col" style={{justifyContent: 'center'}}>
+            <div style={{fontSize: 36, lineHeight: 1.35, color: 'var(--ink-2)'}}>
+              A reviewer skimming the diff sees "cleanup." A test for <code className="inline">pct &gt; 1</code> fails in red and the PR is stopped.
+            </div>
+            <div className="callout" style={{marginTop: 30}}>
+              <span className="label">Contract test</span>
+              <Code light>{`def test_rejects_pct_above_one():
+    with pytest.raises(ValueError):
+        discount_price(10, 1.5)`}</Code>
+            </div>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S33_PromptWithBar() {
+  return (
+    <Slide label="Prompt the bar">
+      <SlideMeta num={33} total={TOTAL_SLIDES} chapter="AI safety" />
+      <Frame>
+        <h1 className="title title-sm">The prompt should include the test bar.</h1>
+        <div className="diff" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Weak prompt" kind="bad" title="You'll get tests. Not high-value ones." />
+            <pre className="prompt">{`> Write tests for place_order.`}</pre>
+            <div style={{marginTop: 16, fontSize: 26, color: 'var(--muted)'}}>
+              Likely output: coverage-chasing tests, happy-path only, mocks the SUT.
+            </div>
+          </div>
+          <div className="col">
+            <CodeHeader tag="Strong prompt" kind="good" title="Sets the standard explicitly" />
+            <pre className="prompt">{`> Write pytest tests for place_order.
+>
+> Rules:
+>  - One behavior per test.
+>  - Behavior-describing names
+>    (test_<subject>_<expected>).
+>  - Use fixtures from conftest.py
+>    (mock_payments, mock_db).
+>  - Patch where the name is USED.
+>  - Cover: happy path, card declined,
+>    out-of-stock, duplicate idempotency key.
+>  - At the boundary (payments, db),
+>    assert the WHOLE call: every kwarg.
+>  - Inside the SUT, never assert call
+>    counts between helpers.`}</pre>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S34_TestFirst() {
+  return (
+    <Slide label="Test first, then code">
+      <SlideMeta num={34} total={TOTAL_SLIDES} chapter="AI safety" />
+      <Frame>
+        <h1 className="title title-sm">Generate the test first.<br/>Then the implementation.</h1>
+        <div className="two-col" style={{marginTop: 20}}>
+          <div className="col">
+            <CodeHeader tag="Workflow" kind="good" title="Test-first with an AI in the loop" />
+            <ol className="clean mono-numbered" style={{fontSize: 32, marginTop: 10}}>
+              <li>Describe the behavior in English.</li>
+              <li>Ask the AI for tests that pin that behavior.</li>
+              <li>Review the tests. Delete the low-value ones.</li>
+              <li>Ask the AI to implement until tests pass.</li>
+              <li>Review the implementation against the tests you kept.</li>
+            </ol>
+          </div>
+          <div className="col" style={{justifyContent: 'center'}}>
+            <div className="callout good">
+              <span className="label">Why it works</span>
+              The test becomes a contract the AI cannot quietly violate. Every subsequent diff must keep the tests green.
+            </div>
+            <div className="callout" style={{marginTop: 24}}>
+              <span className="label">Caveat</span>
+              You still need to design the tests. AI is much better at <em>encoding</em> behavior than <em>deciding</em> what behavior matters.
+            </div>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S35_ReviewAITests() {
+  return (
+    <Slide label="Review AI tests">
+      <SlideMeta num={35} total={TOTAL_SLIDES} chapter="AI safety" />
+      <Frame>
+        <h1 className="title title-sm">AI-generated tests need the same review as AI-generated code.</h1>
+        <div style={{fontSize: 36, color: 'var(--muted)', marginTop: 10, maxWidth: 1500, lineHeight: 1.3}}>
+          A test you don't understand is a test that can silently stop protecting you.
+        </div>
+        <div style={{marginTop: 40}}>
+          <div className="check-row"><span className="mark">✓</span><span>Is the name a description of behavior?</span></div>
+          <div className="check-row"><span className="mark">✓</span><span>Does the assertion tie to an observable outcome?</span></div>
+          <div className="check-row"><span className="mark">✓</span><span>Are mocks targeting boundaries, not the unit under test?</span></div>
+          <div className="check-row"><span className="mark">✓</span><span>Would a correct refactor keep this test green?</span></div>
+          <div className="check-row"><span className="mark no">✗</span><span>Does it assert internal state, call counts between helpers <em>inside</em> the SUT, or raw floats?</span></div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S36_RedGreenRefactor() {
+  return (
+    <Slide label="Red-green-refactor with AI">
+      <SlideMeta num={36} total={TOTAL_SLIDES} chapter="AI safety" />
+      <Frame>
+        <h1 className="title title-sm">Red-green-refactor works with AI in the loop.</h1>
+        <div className="three-col" style={{marginTop: 40}}>
+          <div className="col">
+            <div className="pill bad">1 · Red</div>
+            <div style={{marginTop: 20, fontSize: 30, color: 'var(--ink-2)', lineHeight: 1.35}}>
+              Write (or have AI write) a failing test for the next behavior. Confirm it actually fails for the right reason.
+            </div>
+          </div>
+          <div className="col">
+            <div className="pill good">2 · Green</div>
+            <div style={{marginTop: 20, fontSize: 30, color: 'var(--ink-2)', lineHeight: 1.35}}>
+              Ask the AI for the minimal change to make it pass. Do not accept diffs that edit unrelated files.
+            </div>
+          </div>
+          <div className="col">
+            <div className="pill">3 · Refactor</div>
+            <div style={{marginTop: 20, fontSize: 30, color: 'var(--ink-2)', lineHeight: 1.35}}>
+              Let AI clean up internals. The tests stay green — that's the proof it didn't change behavior.
+            </div>
+          </div>
+        </div>
+        <Footnote>This is the same loop humans have used for 25 years. AI just makes each step faster, not safer.</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S37_GuardContract() {
+  return (
+    <Slide label="Guard the contract">
+      <SlideMeta num={37} total={TOTAL_SLIDES} chapter="AI safety" />
+      <Frame>
+        <div className="eyebrow">The mental model</div>
+        <h1 className="title">Guard the contract.<br/>Let AI change the internals.</h1>
+        <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 44, marginTop: 40, flex: 1}}>
+          <div>
+            <div className="pill">Contract — tests pin this</div>
+            <ul className="clean" style={{marginTop: 24, fontSize: 30, color: 'var(--ink-2)'}}>
+              <li>— Inputs, outputs, error shapes</li>
+              <li>— Observable side effects</li>
+              <li>— Public API signatures</li>
+              <li>— Invariants that matter for users</li>
+            </ul>
+          </div>
+          <div>
+            <div className="pill bad">Internals — leave AI free</div>
+            <ul className="clean" style={{marginTop: 24, fontSize: 30, color: 'var(--ink-2)'}}>
+              <li>— Private methods, helpers</li>
+              <li>— Data structures</li>
+              <li>— Call order between internal functions</li>
+              <li>— Anything prefixed with <code className="inline">_</code></li>
+            </ul>
+          </div>
+        </div>
+        <Footnote>If a test fails during refactor, ask: did the contract change, or did the test overreach?</Footnote>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S38_RegressionSuite() {
+  return (
+    <Slide label="Safety net for AI agents">
+      <SlideMeta num={38} total={TOTAL_SLIDES} chapter="AI safety" />
+      <Frame>
+        <h1 className="title title-sm">A regression suite is a safety net for AI agents.</h1>
+        <div style={{fontSize: 40, color: 'var(--muted)', maxWidth: 1500, marginTop: 10, lineHeight: 1.3}}>
+          When an AI agent runs <code className="inline">pytest</code> in a loop and uses the result to decide its next move, the quality of your suite becomes its reasoning boundary.
+        </div>
+        <div className="two-col" style={{marginTop: 50}}>
+          <div className="col">
+            <div className="callout good">
+              <span className="label">Strong suite</span>
+              Agent tries a fix → tests go red → agent reverts → tries again. The agent converges toward correct.
+            </div>
+          </div>
+          <div className="col">
+            <div className="callout bad">
+              <span className="label">Weak suite</span>
+              Agent tries a fix → tests still green → agent ships. The bug is now harder to find than before.
+            </div>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S39_FlakyTrainsIgnore() {
+  return (
+    <Slide label="Flaky tests train ignorance">
+      <SlideMeta num={39} total={TOTAL_SLIDES} chapter="AI safety" />
+      <Frame>
+        <div className="eyebrow">Second-order effect</div>
+        <h1 className="title">Flaky tests train everyone —<br/>and every agent — to ignore failures.</h1>
+        <div style={{marginTop: 50, display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '36px 44px', fontSize: 34, color: 'var(--ink-2)', lineHeight: 1.35, alignItems: 'baseline'}}>
+          <div style={{fontFamily: 'var(--font-mono)', color: 'var(--accent)', fontSize: 28}}>DAY 1</div>
+          <div>Test flakes on CI. Someone reruns. It passes.</div>
+          <div style={{fontFamily: 'var(--font-mono)', color: 'var(--accent)', fontSize: 28}}>WEEK 1</div>
+          <div>Team learns "just rerun it." PRs merge through yellow builds.</div>
+          <div style={{fontFamily: 'var(--font-mono)', color: 'var(--accent)', fontSize: 28}}>MONTH 1</div>
+          <div>AI agent sees a failure → reruns → passes → marks task done.</div>
+          <div style={{fontFamily: 'var(--font-mono)', color: 'var(--bad)', fontSize: 28}}>EVENTUALLY</div>
+          <div>A real regression hides inside the noise. Nobody looks.</div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S40_SameTests() {
+  return (
+    <Slide label="Same tests" className="sect-deep">
+      <SlideMeta num={40} total={TOTAL_SLIDES} chapter="Closing" />
+      <Frame>
+        <div className="eyebrow">The thesis, restated</div>
+        <h1 className="title title-lg">The same tests that make<br/>human changes safer<br/>make AI changes safer.</h1>
+        <div style={{fontSize: 40, color: 'var(--ink-2)', maxWidth: 1400, marginTop: 40, lineHeight: 1.3}}>
+          You don't need two testing strategies. You need one — held to a high bar — applied consistently.
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S41_Checklist() {
+  return (
+    <Slide label="Checklist">
+      <SlideMeta num={41} total={TOTAL_SLIDES} chapter="Closing" />
+      <Frame>
+        <div className="eyebrow">For every test, ask</div>
+        <h1 className="title">Is this test worth keeping?</h1>
+        <div style={{marginTop: 30}}>
+          <div className="check-row"><span className="mark">01</span><span>Does the name describe a behavior, not a function?</span></div>
+          <div className="check-row"><span className="mark">02</span><span>If I refactored the internals correctly, would this stay green?</span></div>
+          <div className="check-row"><span className="mark">03</span><span>Does it run deterministically, without network, time, or randomness?</span></div>
+          <div className="check-row"><span className="mark">04</span><span>Does it fail with a message that tells me what broke?</span></div>
+          <div className="check-row"><span className="mark">05</span><span>Does it patch boundaries, not the unit under test?</span></div>
+          <div className="check-row"><span className="mark">06</span><span>Would I notice if someone deleted it?</span></div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S42_Monday() {
+  return (
+    <Slide label="Monday">
+      <SlideMeta num={42} total={TOTAL_SLIDES} chapter="Closing" />
+      <Frame>
+        <div className="eyebrow">What to do Monday</div>
+        <h1 className="title">Three things to change this week.</h1>
+        <div style={{marginTop: 30}}>
+          <ol className="clean mono-numbered" style={{fontSize: 40, lineHeight: 1.3}}>
+            <li>Add an <code className="inline">autouse</code> fixture that blocks real network and freezes the clock in your test package.</li>
+            <li>Rewrite the three loudest flaky tests to be deterministic — or delete them.</li>
+            <li>Put your test-quality bar in the prompt your team uses when asking AI to write tests.</li>
+          </ol>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S43_Reading() {
+  return (
+    <Slide label="Further reading">
+      <SlideMeta num={43} total={TOTAL_SLIDES} chapter="Closing" />
+      <Frame>
+        <div className="eyebrow">Further reading</div>
+        <h1 className="title title-sm">Where to go deeper.</h1>
+        <div style={{marginTop: 30, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 36, fontSize: 30, color: 'var(--ink-2)', lineHeight: 1.4}}>
+          <div>
+            <div style={{fontFamily: 'var(--font-mono)', color: 'var(--accent)', fontSize: 22, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 12}}>PyTest</div>
+            <div>docs.pytest.org — the built-in fixtures reference is worth a full read.</div>
+          </div>
+          <div>
+            <div style={{fontFamily: 'var(--font-mono)', color: 'var(--accent)', fontSize: 22, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 12}}>Mocking</div>
+            <div>Ned Batchelder's "Stop using mocks" — a grounding essay on fakes.</div>
+          </div>
+          <div>
+            <div style={{fontFamily: 'var(--font-mono)', color: 'var(--accent)', fontSize: 22, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 12}}>Test design</div>
+            <div>Kent Beck's <em>Test-Driven Development: By Example</em>. Still the clearest book on the loop.</div>
+          </div>
+          <div>
+            <div style={{fontFamily: 'var(--font-mono)', color: 'var(--accent)', fontSize: 22, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 12}}>AI workflows</div>
+            <div>Any framework you like for red-green-refactor — the important part is that the loop is short.</div>
+          </div>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+function S44_QA() {
+  return (
+    <Slide label="Q&A" className="chapter">
+      <SlideMeta num={44} total={TOTAL_SLIDES} chapter="End" />
+      <Frame>
+        <div className="chapter-num">FIN</div>
+        <h1 className="title" style={{fontSize: 180, color: 'var(--bg)', lineHeight: 0.95}}>Questions.</h1>
+        <div style={{marginTop: 'auto', fontFamily: 'var(--font-mono)', fontSize: 26, color: '#9ea4b0', letterSpacing: '0.04em'}}>
+          Thanks for listening · Example code in <code style={{color: '#fff'}}>examples/</code>
+        </div>
+      </Frame>
+    </Slide>
+  );
+}
+
+Object.assign(window, {
+  S31_AIChapter, S32_PlausibleNotCorrect, S33_PromptWithBar, S34_TestFirst,
+  S35_ReviewAITests, S36_RedGreenRefactor, S37_GuardContract, S38_RegressionSuite,
+  S39_FlakyTrainsIgnore, S40_SameTests, S41_Checklist, S42_Monday, S43_Reading, S44_QA,
+});
+
+</script>
+
+<script type="text/babel">
+  // Run mount after window load to ensure every earlier type="text/babel"
+  // block (which Babel compiles and executes asynchronously) has finished
+  // registering its component globals.
+  window.addEventListener('load', () => {
+    setTimeout(mountDeck, 100);
+  });
+
+  function mountDeck() {
+    const stage = document.querySelector('deck-stage');
+    const placeholder = document.getElementById('mount');
+
+    const SLIDE_COMPONENTS = [
+      S01_Title, S02_TwoJobs, S03_CoverageNotGoal, S04_FiveProperties, S05_LowValueWorse,
+      S06_PyTestEnabler, S07_AssertBeatsUnittest, S08_NameTheBehavior, S09_AAA, S10_OneBehavior,
+      S11_TestTheContract, S12_Fixtures, S13_FixtureScope, S14_Conftest, S15_Parametrize, S16_RaisesAndApprox,
+      S17_Markers, S18_MockingChapter, S19_PatchWhereUsed, S20_FakesOverMocks, S21_MockReturnNotCallGraph,
+      S22_AntiPatternMockingSUT, S23_FixturesForMocks, S24_Autouse, S25_AutouseTradeoffs, S26_Autospec,
+      S27_Determinism, S28_FreezeTime, S29_TmpPath, S30_FastTestsGetRun,
+      S31_AIChapter, S32_PlausibleNotCorrect, S33_PromptWithBar, S34_TestFirst,
+      S35_ReviewAITests, S36_RedGreenRefactor, S37_GuardContract, S38_RegressionSuite,
+      S39_FlakyTrainsIgnore, S40_SameTests, S41_Checklist, S42_Monday, S43_Reading, S44_QA,
+    ];
+
+    if (placeholder) placeholder.remove();
+    SLIDE_COMPONENTS.forEach((Comp) => {
+      const holder = document.createElement('div');
+      const root = ReactDOM.createRoot(holder);
+      ReactDOM.flushSync(() => root.render(<Comp />));
+      const section = holder.querySelector('section');
+      if (section) stage.appendChild(section);
+    });
+
+    // Re-trigger deck-stage's slotchange handling so it picks up the new children.
+    if (stage._onSlotChange) stage._onSlotChange();
+  }
+</script>
+
+<script>
+// ── Presenter: in-page notes drawer (N), popout window (P), + nav sync ─────
+// Sync channel: BroadcastChannel where available, localStorage as fallback.
+// Both windows can drive navigation; stage stays the source of truth.
+(function () {
+  const notesEl = document.getElementById('speaker-notes');
+  if (!notesEl) return;
+  let notes = [];
+  try { notes = JSON.parse(notesEl.textContent) || []; } catch (e) { notes = []; }
+
+  const stage = document.querySelector('deck-stage');
+  if (!stage) return;
+
+  // URL flag: ?presenter=1 OR #presenter (hash form is robust against preview/CDN
+  // tooling that replaces the query string with cache-buster params).
+  const params = new URLSearchParams(location.search);
+  const isPresenter = params.get('presenter') === '1' || /(^|&)presenter=1/.test(location.hash) || location.hash === '#presenter';
+  if (isPresenter) {
+    buildPresenterView(notes);
+    return;
+  }
+
+  // ── Sync channel ─────────────────────────────────────────────────────────
+  const CHAN = 'deck-presenter-sync-v2';
+  const bc = ('BroadcastChannel' in window) ? new BroadcastChannel(CHAN) : null;
+
+  function sendState(idx) {
+    const total = stage.length || notes.length;
+    const payload = {
+      type: 'state',
+      i: idx,
+      total: total,
+      note: notes[idx] || '',
+      nextNote: notes[idx + 1] || '',
+      label: (stage._slides && stage._slides[idx] && stage._slides[idx].getAttribute('data-label')) || '',
+      t: Date.now(),
+    };
+    if (bc) {
+      try { bc.postMessage(payload); } catch(e){}
+    } else {
+      try { localStorage.setItem(CHAN, JSON.stringify(payload)); } catch(e){}
+    }
+  }
+
+  function handleNavMessage(msg) {
+    if (!msg) return;
+    if (msg.type === 'ping') {
+      // Presenter is probing — respond with current state.
+      sendState(stage.index || 0);
+      return;
+    }
+    if (msg.type !== 'nav') return;
+    if (typeof msg.to === 'number') stage.goTo(msg.to);
+    else if (msg.delta === 1) stage.next();
+    else if (msg.delta === -1) stage.prev();
+  }
+  if (bc) bc.addEventListener('message', (e) => handleNavMessage(e.data));
+  // Only listen to storage events if BC is unavailable, to avoid processing
+  // the same nav twice when both channels deliver.
+  if (!bc) {
+    window.addEventListener('storage', (e) => {
+      if (e.key !== CHAN || !e.newValue) return;
+      try { handleNavMessage(JSON.parse(e.newValue)); } catch(_) {}
+    });
+  }
+
+  // ── In-page drawer ───────────────────────────────────────────────────────
+  const drawer = document.createElement('aside');
+  drawer.id = 'notes-drawer';
+  drawer.innerHTML = `
+    <div class="hdr">
+      <span class="ix">—</span>
+      <span class="lbl">Speaker notes</span>
+      <span class="hint">N toggle · P popout</span>
+    </div>
+    <div class="body"></div>
+  `;
+  Object.assign(drawer.style, {
+    position: 'fixed', right: '0', top: '0', height: '100vh',
+    width: 'min(520px, 42vw)', background: '#0f1419', color: '#e6e6e6',
+    transform: 'translateX(100%)', transition: 'transform 220ms ease',
+    zIndex: '9999', display: 'flex', flexDirection: 'column',
+    fontFamily: 'Inter Tight, -apple-system, system-ui, sans-serif',
+    boxShadow: '-8px 0 40px rgba(0,0,0,0.35)',
+  });
+  drawer.querySelector('.hdr').setAttribute('style',
+    'display:flex;gap:16px;align-items:baseline;padding:18px 22px;border-bottom:1px solid #2a2f3a;font-size:14px;letter-spacing:0.04em;text-transform:uppercase;color:#9aa1ad;');
+  drawer.querySelector('.ix').setAttribute('style', 'color:#82aaff;font-family:JetBrains Mono,ui-monospace,monospace;');
+  drawer.querySelector('.lbl').setAttribute('style', 'flex:1;color:#e6e6e6;');
+  drawer.querySelector('.hint').setAttribute('style', 'font-size:11px;color:#6b7280;');
+  drawer.querySelector('.body').setAttribute('style',
+    'flex:1;overflow:auto;padding:24px 26px;font-size:17px;line-height:1.55;white-space:pre-wrap;');
+  document.body.appendChild(drawer);
+
+  let drawerOpen = localStorage.getItem('notes-drawer-open') === '1';
+  function applyDrawerState() {
+    drawer.style.transform = drawerOpen ? 'translateX(0)' : 'translateX(100%)';
+  }
+  applyDrawerState();
+
+  function renderDrawer(idx) {
+    drawer.querySelector('.ix').textContent =
+      String(idx + 1).padStart(2, '0') + ' / ' + String(notes.length).padStart(2, '0');
+    drawer.querySelector('.body').textContent = notes[idx] || '(no notes for this slide)';
+  }
+
+  // ── Popout window ────────────────────────────────────────────────────────
+  function openPopout() {
+    // Use hash (not query) so preview/CDN cache-busters can't clobber the flag.
+    const url = location.pathname + '#presenter';
+    const w = window.open(url, 'deck-presenter',
+      'width=1100,height=760,menubar=no,toolbar=no,location=no');
+    if (w) w.focus();
+  }
+
+  stage.addEventListener('slidechange', (e) => {
+    renderDrawer(e.detail.index);
+    sendState(e.detail.index);
+  });
+  // initial paint
+  renderDrawer(stage.index || 0);
+  sendState(stage.index || 0);
+
+  // Keyboard: N toggles drawer, P pops out.
+  window.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (e.key === 'n' || e.key === 'N') {
+      e.preventDefault();
+      drawerOpen = !drawerOpen;
+      localStorage.setItem('notes-drawer-open', drawerOpen ? '1' : '0');
+      applyDrawerState();
+    } else if (e.key === 'p' || e.key === 'P') {
+      e.preventDefault();
+      openPopout();
+    }
+  });
+
+  // ── Presenter layout builder (runs when ?presenter=1) ────────────────────
+  function buildPresenterView(notes) {
+    // Hide the main deck chrome; swap in a presenter layout.
+    document.documentElement.style.background = '#0a0d12';
+    document.body.style.background = '#0a0d12';
+
+    const realStage = document.querySelector('deck-stage');
+    if (realStage) {
+      realStage.style.display = 'none';
+      // Unbind its keyboard handler so it doesn't double-advance on presenter keys.
+      // Retry a few times in case connectedCallback runs later.
+      const killKbd = () => {
+        try { window.removeEventListener('keydown', realStage._onKey); } catch(_){}
+      };
+      killKbd();
+      setTimeout(killKbd, 100);
+      setTimeout(killKbd, 500);
+      setTimeout(killKbd, 1500);
+    }
+
+    const root = document.createElement('div');
+    root.id = 'presenter-root';
+    root.innerHTML = `
+      <style>
+        html,body{margin:0;padding:0;height:100%;overflow:hidden;
+          font-family:Inter Tight,-apple-system,system-ui,sans-serif;color:#e6e6e6;}
+        #presenter-root{position:fixed;inset:0;display:grid;
+          grid-template-columns: 1fr 440px;
+          grid-template-rows: auto 1fr auto;
+          gap:0;background:#0a0d12;}
+        .hdr{grid-column:1/-1;padding:14px 24px;border-bottom:1px solid #1a2028;
+          display:flex;gap:18px;align-items:center;
+          font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#9aa1ad;
+          background:#0f1419;}
+        .ix{color:#82aaff;font-family:JetBrains Mono,ui-monospace,monospace;font-size:14px;}
+        .lbl{color:#e6e6e6;letter-spacing:0.04em;text-transform:none;font-size:15px;font-weight:500;flex:1;min-width:0;
+          overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+        .nav{display:flex;gap:8px;}
+        .nav button{background:#1a2028;color:#e6e6e6;border:1px solid #2a2f3a;
+          padding:7px 14px;border-radius:6px;font:inherit;font-size:11px;
+          letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;}
+        .nav button:hover{background:#232a34;}
+        .nav button:disabled{opacity:0.35;cursor:not-allowed;}
+        .preview-cell{padding:24px;display:flex;flex-direction:column;gap:14px;
+          min-width:0;min-height:0;overflow:hidden;}
+        .preview-eyebrow{font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#6b7280;}
+        .preview-frame{flex:1;min-height:0;background:#000;border-radius:10px;
+          overflow:hidden;position:relative;box-shadow:0 10px 40px rgba(0,0,0,0.45);}
+        .preview-inner{position:absolute;top:0;left:0;width:1920px;height:1080px;
+          transform-origin:top left;background:var(--bg,#f4f1ea);}
+        .notes-cell{padding:24px;display:flex;flex-direction:column;gap:14px;
+          border-left:1px solid #1a2028;background:#0f1419;min-height:0;}
+        .notes-body{flex:1;overflow:auto;font-size:18px;line-height:1.6;
+          white-space:pre-wrap;color:#e6e6e6;}
+        .notes-next{padding-top:14px;border-top:1px solid #1f2630;
+          font-size:13px;color:#6b7280;line-height:1.5;max-height:140px;overflow:auto;white-space:pre-wrap;}
+        .notes-next b{display:block;color:#9aa1ad;letter-spacing:0.12em;text-transform:uppercase;
+          font-size:10px;font-weight:600;margin-bottom:6px;}
+        .ftr{grid-column:1/-1;padding:10px 24px;border-top:1px solid #1a2028;
+          background:#0a0d12;font-size:11px;color:#6b7280;
+          display:flex;gap:20px;letter-spacing:0.08em;text-transform:uppercase;}
+        .ftr kbd{background:#1a2028;border:1px solid #2a2f3a;border-radius:4px;
+          padding:2px 6px;font-family:JetBrains Mono,monospace;font-size:10px;color:#e6e6e6;margin:0 3px;}
+      </style>
+      <div class="hdr">
+        <span class="ix">—</span>
+        <span class="lbl">—</span>
+        <span class="nav">
+          <button id="pp-prev">◀ Prev</button>
+          <button id="pp-next">Next ▶</button>
+        </span>
+      </div>
+      <div class="preview-cell">
+        <div class="preview-eyebrow">Current slide</div>
+        <div class="preview-frame"><div class="preview-inner" id="pp-preview"></div></div>
+      </div>
+      <div class="notes-cell">
+        <div class="preview-eyebrow">Speaker notes</div>
+        <div class="notes-body" id="pp-notes">Waiting for deck…</div>
+        <div class="notes-next"><b>Up next</b><span id="pp-next-note">—</span></div>
+      </div>
+      <div class="ftr">
+        <span><kbd>←</kbd><kbd>→</kbd> navigate</span>
+        <span><kbd>Space</kbd> next</span>
+        <span><kbd>Home</kbd> / <kbd>End</kbd> jump</span>
+        <span style="margin-left:auto;">Presenter view</span>
+      </div>
+    `;
+    document.body.appendChild(root);
+
+    const $ix = root.querySelector('.ix');
+    const $lbl = root.querySelector('.lbl');
+    const $prev = root.querySelector('#pp-prev');
+    const $next = root.querySelector('#pp-next');
+    const $notes = root.querySelector('#pp-notes');
+    const $nextNote = root.querySelector('#pp-next-note');
+    const $preview = root.querySelector('#pp-preview');
+    const $frame = root.querySelector('.preview-frame');
+
+    // Scale preview-inner (1920×1080 canvas) to fit its frame.
+    function fitPreview() {
+      const w = $frame.clientWidth;
+      const h = $frame.clientHeight;
+      const s = Math.min(w / 1920, h / 1080);
+      $preview.style.transform = `scale(${s})`;
+      $preview.style.width = '1920px';
+      $preview.style.height = '1080px';
+      // center within frame
+      const offX = (w - 1920 * s) / 2;
+      const offY = (h - 1080 * s) / 2;
+      $preview.style.left = offX + 'px';
+      $preview.style.top = offY + 'px';
+    }
+    window.addEventListener('resize', fitPreview);
+    fitPreview();
+
+    // Render a slide snapshot into the preview pane by cloning the DOM from
+    // the hidden deck-stage. Query fresh each call — slides mount async.
+    function getSlides() {
+      const nodes = realStage.querySelectorAll(':scope > section[data-deck-slide]');
+      // Filter out placeholder "Loading" sections that appear before React mounts real slides.
+      return Array.from(nodes).filter(s => {
+        const lbl = s.getAttribute('data-label') || '';
+        return lbl !== 'Loading' && s.innerHTML.trim().length > 0;
+      });
+    }
+
+    let lastRenderedIdx = -1;
+    function showSlide(idx) {
+      const all = getSlides();
+      const slide = all[idx];
+      if (!slide) {
+        $preview.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:24px;background:#f4f1ea;font-family:inherit;">Loading slide…</div>';
+        lastRenderedIdx = -1;
+        setTimeout(() => showSlide(idx), 400);
+        return;
+      }
+      $preview.innerHTML = '';
+      const clone = slide.cloneNode(true);
+      clone.style.display = 'block';
+      clone.style.position = 'absolute';
+      clone.style.inset = '0';
+      clone.style.width = '1920px';
+      clone.style.height = '1080px';
+      clone.style.visibility = 'visible';
+      clone.style.opacity = '1';
+      $preview.appendChild(clone);
+      lastRenderedIdx = idx;
+    }
+
+    // Keep re-rendering while slides are still mounting in the hidden stage,
+    // even if no new state messages arrive. Stops once stable.
+    let lastKnownIdx = 0;
+    const mountWatcher = setInterval(() => {
+      const total = getSlides().length;
+      // If we have a current index and slides now exceed what we rendered from,
+      // or the cloned content was a placeholder, re-render.
+      if (total >= lastKnownIdx + 1 && lastRenderedIdx !== lastKnownIdx) {
+        showSlide(lastKnownIdx);
+      }
+      if (total >= 44) clearInterval(mountWatcher);
+    }, 500);
+    // Safety stop after 15s.
+    setTimeout(() => clearInterval(mountWatcher), 15000);
+
+    // ── Sync ──────────────────────────────────────────────────────────────
+    const bc2 = ('BroadcastChannel' in window) ? new BroadcastChannel('deck-presenter-sync-v2') : null;
+    function applyState(d) {
+      $ix.textContent = String(d.i + 1).padStart(2,'0') + ' / ' + String(d.total).padStart(2,'0');
+      $lbl.textContent = d.label || '';
+      $notes.textContent = d.note || '(no notes for this slide)';
+      $nextNote.textContent = d.nextNote ? d.nextNote.split('\n').slice(0, 4).join('\n') : '— end of deck —';
+      $prev.disabled = d.i <= 0;
+      $next.disabled = d.i >= d.total - 1;
+      lastKnownIdx = d.i;
+      showSlide(d.i);
+    }
+    // Also listen to the hidden deck-stage's own slidechange — useful when
+    // the presenter window is opened standalone and there's no external main
+    // window broadcasting state. The internal stage acts as the source of truth.
+    realStage.addEventListener('slidechange', (e) => {
+      const idx = e.detail.index;
+      const total = e.detail.total;
+      const slide = e.detail.slide;
+      applyState({
+        type: 'state',
+        i: idx,
+        total: total,
+        note: notes[idx] || '',
+        nextNote: notes[idx + 1] || '',
+        label: (slide && slide.getAttribute('data-label')) || '',
+      });
+    });
+
+    function pullFromStorage() {
+      try {
+        const raw = localStorage.getItem('deck-presenter-sync-v2');
+        if (raw) applyState(JSON.parse(raw));
+      } catch(_){}
+    }
+    if (bc2) bc2.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'state') applyState(e.data);
+    });
+    if (!bc2) {
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'deck-presenter-sync-v2' && e.newValue) {
+          try {
+            const d = JSON.parse(e.newValue);
+            if (d.type === 'state') applyState(d);
+          } catch(_){}
+        }
+      });
+    }
+
+    // Detect whether an external main deck is listening on the sync channel.
+    // If yes, we delegate all navigation to it and never touch the internal stage.
+    // If no (standalone presenter), we navigate the internal hidden stage directly.
+    let externalDeckActive = !!(window.opener && !window.opener.closed);
+    if (bc2) {
+      // If any state arrives, an external deck exists.
+      bc2.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'state') externalDeckActive = true;
+      });
+      // Ping to discover — main mode will respond with its current state.
+      try { bc2.postMessage({ type: 'ping' }); } catch(_){}
+    }
+
+    function sendNav(delta) {
+      const msg = { type: 'nav', delta };
+      if (bc2) {
+        try { bc2.postMessage(msg); } catch(_){}
+      } else {
+        // BC unavailable — fall back to localStorage. Otherwise skip to avoid
+        // double-delivery (BC + storage event both firing on main tab).
+        try { localStorage.setItem('deck-presenter-sync-v2', JSON.stringify(msg)); } catch(_){}
+      }
+      let navigated = false;
+      try {
+        if (window.opener && !window.opener.closed) {
+          const s = window.opener.document.querySelector('deck-stage');
+          if (s) { delta > 0 ? s.next() : s.prev(); navigated = true; }
+        }
+      } catch(_){}
+      if (!navigated && !externalDeckActive) {
+        delta > 0 ? realStage.next() : realStage.prev();
+      }
+    }
+    function sendNavTo(i) {
+      const msg = { type: 'nav', to: i };
+      if (bc2) {
+        try { bc2.postMessage(msg); } catch(_){}
+      } else {
+        try { localStorage.setItem('deck-presenter-sync-v2', JSON.stringify(msg)); } catch(_){}
+      }
+      let navigated = false;
+      try {
+        if (window.opener && !window.opener.closed) {
+          const s = window.opener.document.querySelector('deck-stage');
+          if (s) { s.goTo(i); navigated = true; }
+        }
+      } catch(_){}
+      if (!navigated && !externalDeckActive) {
+        realStage.goTo(i);
+      }
+    }
+
+    $prev.addEventListener('click', () => sendNav(-1));
+    $next.addEventListener('click', () => sendNav(+1));
+
+    window.addEventListener('keydown', (e) => {
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      // Intercept before the hidden deck-stage sees it.
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp')  { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); sendNav(-1); }
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); sendNav(+1); }
+      else if (e.key === 'Home') { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); sendNavTo(0); }
+      else if (e.key === 'End')  { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); sendNavTo((realStage.length || notes.length) - 1); }
+    }, true); // capture phase: beats the deck-stage handler
+
+    // Initial pull (opener may have broadcast before we subscribed).
+    pullFromStorage();
+    // And nudge the opener to re-broadcast current state.
+    try {
+      if (window.opener && !window.opener.closed) {
+        const s = window.opener.document.querySelector('deck-stage');
+        if (s && typeof s.index === 'number') {
+          // opener will receive our nav-to and resend state
+          sendNavTo(s.index);
+        }
+      }
+    } catch(_){}
+  }
+})();
+</script>
+
+<script>
+// ── Tweaks: edit mode handshake ────────────────────────────────────────────
+(function () {
+  const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "accent": "#2e6b4c",
+    "surface": "white"
+  }/*EDITMODE-END*/;
+
+  const panel = document.getElementById('tweaks');
+  const surfaceSel = document.getElementById('tweak-surface');
+  let state = {...TWEAK_DEFAULTS};
+
+  function apply(s) {
+    document.documentElement.style.setProperty('--accent', s.accent);
+    // Recompute a couple derived values
+    document.documentElement.style.setProperty('--accent-soft',
+      s.accent === '#1c3d5a' ? '#d7e1eb' :
+      s.accent === '#2e6b4c' ? '#d5e6dc' :
+      s.accent === '#a8392a' ? '#f0d4ce' : '#dcdcdc');
+    if (s.surface === 'white') {
+      document.documentElement.style.setProperty('--bg', '#ffffff');
+      document.documentElement.style.setProperty('--bg-2', '#f5f5f3');
+      document.documentElement.style.setProperty('--bg-3', '#ebebe8');
+    } else if (s.surface === 'warm') {
+      document.documentElement.style.setProperty('--bg', '#f0e9dc');
+      document.documentElement.style.setProperty('--bg-2', '#e6decd');
+      document.documentElement.style.setProperty('--bg-3', '#d8cfba');
+    } else {
+      document.documentElement.style.setProperty('--bg', '#f4f1ea');
+      document.documentElement.style.setProperty('--bg-2', '#ebe6db');
+      document.documentElement.style.setProperty('--bg-3', '#e2dccd');
+    }
+
+    // Update swatch active state
+    panel.querySelectorAll('.sw').forEach(sw => {
+      if (sw.dataset.accent === s.accent) sw.setAttribute('data-active',''); else sw.removeAttribute('data-active');
+    });
+    surfaceSel.value = s.surface;
+  }
+
+  apply(state);
+
+  panel.querySelectorAll('.sw').forEach(sw => {
+    sw.addEventListener('click', () => {
+      state = {...state, accent: sw.dataset.accent};
+      apply(state);
+      try { window.parent.postMessage({type:'__edit_mode_set_keys', edits:{accent: state.accent}}, '*'); } catch(e){}
+    });
+  });
+  surfaceSel.addEventListener('change', () => {
+    state = {...state, surface: surfaceSel.value};
+    apply(state);
+    try { window.parent.postMessage({type:'__edit_mode_set_keys', edits:{surface: state.surface}}, '*'); } catch(e){}
+  });
+
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.type === '__activate_edit_mode') panel.setAttribute('data-open','');
+    else if (d.type === '__deactivate_edit_mode') panel.removeAttribute('data-open');
+  });
+  try { window.parent.postMessage({type:'__edit_mode_available'}, '*'); } catch(e){}
+})();
+</script>
+
+</body>
+</html>
